@@ -1,14 +1,13 @@
 {
-  "name": "GLN Karen Typing Center — Classroom Quiz",
-  "short_name": "GLN Quiz",
-  "description": "Student classroom quiz mode for GLN Karen Typing Center.",
-  "id": "./?kiosk=quiz",
-  "start_url": "./?kiosk=quiz",
+  "name": "GLN Karen Typing Center — Type Studio",
+  "short_name": "GLN Type",
+  "description": "Type Sgaw Karen, Pwo Karen and English using the main GLN Karen Typing Center typing page.",
+  "id": "./",
+  "start_url": "./#type",
   "scope": "./",
-  "display": "fullscreen",
-  "display_override": ["fullscreen", "standalone"],
-  "background_color": "#07111f",
-  "theme_color": "#12213f",
+  "display": "standalone",
+  "background_color": "#091629",
+  "theme_color": "#091629",
   "icons": [
     {
       "src": "logo.png",
