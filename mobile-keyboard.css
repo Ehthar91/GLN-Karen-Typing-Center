@@ -57,3 +57,86 @@
     flex: 5;
   }
 }
+
+/* GLN Type (#type) on phones: compact, evenly spaced keys.
+   Keep this scoped to #keyboard: Practice, Games and Type Studio retain their layouts. */
+@media (max-width: 720px) {
+  body:not(.desktop-keyboard-ui) #typeView .keyboard-card {
+    padding-right: 8px;
+    padding-left: 8px;
+  }
+
+  body:not(.desktop-keyboard-ui) #typeView #keyboard {
+    width: 100%;
+    overflow-x: hidden;
+    gap: 5px;
+    padding: 3px 0 8px;
+  }
+
+  body:not(.desktop-keyboard-ui) #typeView #keyboard .key-row {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    gap: 3px;
+  }
+
+  body:not(.desktop-keyboard-ui) #typeView #keyboard .key {
+    box-sizing: border-box;
+    position: relative;
+    flex: 1 1 0;
+    width: 0;
+    min-width: 0;
+    max-width: none;
+    height: clamp(44px, 12vw, 52px);
+    padding: 9px 0 2px;
+    border-radius: 6px;
+    font-size: clamp(.75rem, 3.65vw, .98rem);
+    line-height: 1.15;
+    text-align: center;
+    white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body:not(.desktop-keyboard-ui) #typeView #keyboard .key small {
+    top: 2px;
+    left: 3px;
+    font-size: clamp(.41rem, 1.8vw, .5rem);
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  body:not(.desktop-keyboard-ui) #typeView #keyboard .key.phone-control {
+    flex: 1.35 1 0;
+    width: 0;
+    min-width: 0;
+    padding: 2px 0;
+    font: 700 clamp(.8rem, 3.7vw, .96rem)/1 Inter, -apple-system, sans-serif;
+  }
+
+  /* The small secondary labels duplicated the larger Shift/Backspace legends. */
+  body:not(.desktop-keyboard-ui) #typeView #keyboard .phone-control small { display: none; }
+
+  /* Keep a short, clear Shift symbol on the narrow bottom letter row.
+     Its full accessible button label remains "Shift" in the HTML. */
+  body:not(.desktop-keyboard-ui) #typeView #keyboard .phone-control[data-code="Shift"] {
+    font-size: 0;
+  }
+  body:not(.desktop-keyboard-ui) #typeView #keyboard .phone-control[data-code="Shift"]::after {
+    content: "⇧";
+    font: 800 clamp(1rem, 5vw, 1.3rem)/1 Inter, -apple-system, sans-serif;
+  }
+
+  body:not(.desktop-keyboard-ui) #typeView #keyboard .phone-bottom-row .key.space {
+    flex: 5 1 0;
+    width: 0;
+    max-width: none;
+    padding: 2px 0;
+    font: 700 .9rem/1 Inter, -apple-system, sans-serif;
+  }
+}
+
+@media (max-width: 359px) {
+  body:not(.desktop-keyboard-ui) #typeView #keyboard .key-row { gap: 2px; }
+  body:not(.desktop-keyboard-ui) #typeView #keyboard .key { font-size: .73rem; }
+}
