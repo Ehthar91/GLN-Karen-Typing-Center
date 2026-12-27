@@ -1,6 +1,6 @@
 const karenLessons=[
   {title:'Basic letters',focus:'ဆ တ န မ အ ပ က င သ စ',text:'ဆ တ န မ အ ပ က င သ စ ဆ တ န မ အ ပ က င သ စ'},
-  {title:'Vowels and marks',focus:'ါ ိ ု ူ ေ ဲ ၢ ၣ် ၤ',text:'ါ ိ ု ူ ေ ဲ ၢ ၣ် ၤ ါ ိ ု ူ ေ ဲ ၢ ၣ် ၤ'},
+  {title:'Vowels and marks',focus:'ါ ိ ု ူ ဲ ၢ ၣ် ၤ',text:'ါ ိ ု ူ ဲ ၢ ၣ် ၤ ါ ိ ု ူ ဲ ၢ ၣ် ၤ'},
   {title:'Family words',focus:'ဟံၣ်ဖိဃီဖိ',text:'ဟံၣ်ဖိဃီဖိ မိၢ် ပၢ် မိၢ်ပၢ် ဖိခွါ ဖိမုၣ်'},
   {title:'Days of the week',focus:'မုၢ်ဒဲး',text:'မုၢ်ဒဲး မုၢ်ဆၣ် မုၢ်ယူာ် မုၢ်ပျဲၤ မုၢ်လ့ဧိၤ'},
   {title:'Food words',focus:'တၢ်အီၣ်',text:'တၢ်အီၣ် မ့ၤ ညၣ် ဆီညၣ် ထိးညၣ် ကျီၢ်ညၣ်'},
