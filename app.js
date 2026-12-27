@@ -132,7 +132,12 @@ function makeKey(label,char,value=char){const b=document.createElement('button')
 function previousTextBoundary(text,index){if(!index)return 0;if(typeof Intl.Segmenter==='function'){const segments=[...new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(text.slice(0,index))];return segments.length?segments[segments.length-1].index:0}const points=Array.from(text.slice(0,index));return index-(points.pop()||'').length}
 function insert(value){const mobile=phoneKeyboard();if(!mobile)editor.focus();if(!mobile){if(value==='Backspace'){document.execCommand('delete');}else if(value==='Enter'){document.execCommand('insertText',false,'\n');}else{document.execCommand('insertText',false,value)}updateCount();saveRegularTypeDraft();return}// The phone editor remains editable with inputmode=none so iOS shows a caret.
 // On-screen keys still use direct insertion at the current selection.
-editor.focus({preventScroll:true});const start=editor.selectionStart??editor.value.length,end=editor.selectionEnd??start;let replacement=value==='Enter'?'\n':value,next=start;if(value==='Backspace'){const from=start===end?previousTextBoundary(editor.value,start):start;editor.value=editor.value.slice(0,from)+editor.value.slice(end);next=from}else{editor.value=editor.value.slice(0,start)+replacement+editor.value.slice(end);next=start+replacement.length}editor.setSelectionRange(next,next);editor.dispatchEvent(new Event('input',{bubbles:true}))}
+editor.focus({preventScroll:true});const start=editor.selectionStart??editor.value.length,end=editor.selectionEnd??start;let replacement=value==='Enter'?'\n':value,next=start;if(value==='Backspace'){const from=start===end?previousTextBoundary(editor.value,start):start;editor.value=editor.value.slice(0,from)+editor.value.slice(end);next=from}else{editor.value=editor.value.slice(0,start)+replacement+editor.value.slice(end);next=start+replacement.length}editor.setSelectionRange(next,next);
+editor.dispatchEvent(new Event('input',{bubbles:true}));
+// On the phone-only keyboard, Shift is a one-character modifier (like iOS).
+// Keep it armed for navigation/deletion keys; return to Normal after a typed character.
+if(shifted&&value!==''&&value!=='Backspace'&&value!=='Enter'&&value!==' '&&value!=='\t')setShift(false)
+}
 function updateCount(){const n=[...editor.value].length;count.textContent=`${n} ${n===1?'character':'characters'}`}
 // The regular #type editor has one persistent draft. It is deliberately separate
 // from the standalone Type Studio drafts and has no time-based expiration.
