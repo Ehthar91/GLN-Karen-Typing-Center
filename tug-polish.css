@@ -528,3 +528,10 @@ body.theme-rgb .tug-score-card:hover{background:rgba(103,181,255,.055)}
  .custom-game-results.tug-result-won>span:first-child{animation:none!important}
  .tug-celebration-confetti{display:none!important}
 }
+
+/* GLN game isolation: respect the HTML hidden state.
+   Earlier #tugWorld { display:grid!important } rules must never force the
+   Tug of War arena to appear during Typing Adventure. */
+#tugWorld[hidden] {
+  display: none !important;
+}
