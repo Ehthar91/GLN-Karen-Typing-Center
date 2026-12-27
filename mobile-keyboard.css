@@ -58,85 +58,171 @@
   }
 }
 
-/* GLN Type (#type) on phones: compact, evenly spaced keys.
-   Keep this scoped to #keyboard: Practice, Games and Type Studio retain their layouts. */
+/*
+ * iPhone-inspired GLN Type keyboard — regular #type view on touch phones only.
+ * Source inspiration: user's iOS Burmese keyboard recording (11-key rows,
+ * flat, slightly rounded keys, clean glyphs without physical legends).
+ * No changes to Practice/Games, standalone Type Studio or desktop layout.
+ */
 @media (max-width: 720px) {
   body:not(.desktop-keyboard-ui) #typeView .keyboard-card {
-    padding-right: 8px;
-    padding-left: 8px;
+    padding: 10px 6px 12px;
   }
 
-  body:not(.desktop-keyboard-ui) #typeView #keyboard {
-    width: 100%;
-    overflow-x: hidden;
-    gap: 5px;
-    padding: 3px 0 8px;
-  }
-
-  body:not(.desktop-keyboard-ui) #typeView #keyboard .key-row {
-    display: flex;
-    justify-content: center;
-    width: 100%;
-    min-width: 0;
-    gap: 3px;
-  }
-
-  body:not(.desktop-keyboard-ui) #typeView #keyboard .key {
+  body:not(.desktop-keyboard-ui) #typeView #keyboard.native-phone {
+    --phone-deck: #dfe4ec;
+    --phone-key: #fcfcfe;
+    --phone-key-text: #152136;
+    --phone-key-border: #cdd4de;
+    --phone-key-shadow: #b9c3d0;
+    --phone-control: #bfcad9;
+    --phone-control-text: #273b59;
     box-sizing: border-box;
-    position: relative;
-    flex: 1 1 0;
-    width: 0;
+    width: 100%;
+    padding: 8px 5px 10px;
+    border: none;
+    border-radius: 13px;
+    background: var(--phone-deck);
+    box-shadow: none;
+    gap: 6px;
+    overflow-x: hidden;
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
+  }
+
+  body:not(.desktop-keyboard-ui) #typeView #keyboard.native-phone .key-row {
+    display: grid;
+    grid-template-columns: repeat(11, minmax(0, 1fr));
+    align-items: stretch;
+    justify-content: stretch;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    gap: 4px;
+  }
+
+  body:not(.desktop-keyboard-ui) #typeView #keyboard.native-phone .key {
+    box-sizing: border-box;
+    width: 100%;
+    height: clamp(43px, 11.8vw, 51px);
     min-width: 0;
     max-width: none;
-    height: clamp(44px, 12vw, 52px);
-    padding: 9px 0 2px;
+    flex: none;
+    padding: 0 1px;
+    border: 1px solid var(--phone-key-border);
     border-radius: 6px;
-    font-size: clamp(.75rem, 3.65vw, .98rem);
-    line-height: 1.15;
-    text-align: center;
-    white-space: nowrap;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  body:not(.desktop-keyboard-ui) #typeView #keyboard .key small {
-    top: 2px;
-    left: 3px;
-    font-size: clamp(.41rem, 1.8vw, .5rem);
+    background: var(--phone-key);
+    color: var(--phone-key-text);
+    box-shadow: 0 1px 0 var(--phone-key-shadow);
+    text-shadow: none;
+    font-family: Padauk, 'Noto Sans Myanmar', 'Myanmar Text', -apple-system, sans-serif;
+    font-size: clamp(.98rem, 5.1vw, 1.3rem);
+    font-weight: 500;
     line-height: 1;
-    pointer-events: none;
+    white-space: nowrap;
+    text-align: center;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    transition: background-color .07s, transform .07s;
   }
 
-  body:not(.desktop-keyboard-ui) #typeView #keyboard .key.phone-control {
-    flex: 1.35 1 0;
-    width: 0;
-    min-width: 0;
-    padding: 2px 0;
-    font: 700 clamp(.8rem, 3.7vw, .96rem)/1 Inter, -apple-system, sans-serif;
+  /* Physical QWERTY legends make a tiny touch keyboard look cluttered. */
+  body:not(.desktop-keyboard-ui) #typeView #keyboard.native-phone .key small {
+    display: none;
   }
 
-  /* The small secondary labels duplicated the larger Shift/Backspace legends. */
-  body:not(.desktop-keyboard-ui) #typeView #keyboard .phone-control small { display: none; }
-
-  /* Keep a short, clear Shift symbol on the narrow bottom letter row.
-     Its full accessible button label remains "Shift" in the HTML. */
-  body:not(.desktop-keyboard-ui) #typeView #keyboard .phone-control[data-code="Shift"] {
-    font-size: 0;
-  }
-  body:not(.desktop-keyboard-ui) #typeView #keyboard .phone-control[data-code="Shift"]::after {
-    content: "⇧";
-    font: 800 clamp(1rem, 5vw, 1.3rem)/1 Inter, -apple-system, sans-serif;
+  body:not(.desktop-keyboard-ui) #typeView #keyboard.native-phone .key:active,
+  body:not(.desktop-keyboard-ui) #typeView #keyboard.native-phone .key.pressed {
+    background: #d1e4fc;
+    border-bottom-width: 1px;
+    transform: translateY(1px);
+    box-shadow: none;
   }
 
-  body:not(.desktop-keyboard-ui) #typeView #keyboard .phone-bottom-row .key.space {
-    flex: 5 1 0;
-    width: 0;
+  body:not(.desktop-keyboard-ui) #typeView #keyboard.native-phone .phone-control {
+    background: var(--phone-control);
+    color: var(--phone-control-text);
+    font-family: -apple-system, BlinkMacSystemFont, Inter, sans-serif;
+    font-size: clamp(1rem, 5vw, 1.3rem);
+    font-weight: 700;
+    padding: 0;
+    border-color: transparent;
+  }
+
+  body:not(.desktop-keyboard-ui) #typeView #keyboard.native-phone .native-shift[aria-pressed='true'] {
+    background: #8fb5e6;
+    color: #102d50;
+  }
+
+  body:not(.desktop-keyboard-ui) #typeView #keyboard.native-phone .native-symbol-row {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+
+  body:not(.desktop-keyboard-ui) #typeView #keyboard.native-phone .native-phone-bottom {
+    grid-template-columns: minmax(0, 1.28fr) minmax(0, 6fr) minmax(0, 1.55fr);
+    gap: 5px;
+    margin-top: 2px;
+  }
+
+  body:not(.desktop-keyboard-ui) #typeView #keyboard.native-phone .native-phone-bottom .key {
+    height: clamp(44px, 12vw, 53px);
+  }
+
+  body:not(.desktop-keyboard-ui) #typeView #keyboard.native-phone .native-layer-toggle {
+    font-size: clamp(.73rem, 3.2vw, .89rem);
+    letter-spacing: -.02em;
+  }
+
+  body:not(.desktop-keyboard-ui) #typeView #keyboard.native-phone .key.space {
+    font-family: -apple-system, BlinkMacSystemFont, Inter, sans-serif;
+    font-size: clamp(.79rem, 3.4vw, .96rem);
+    font-weight: 500;
+    letter-spacing: 0;
+    flex: none;
+    width: 100%;
     max-width: none;
-    padding: 2px 0;
-    font: 700 .9rem/1 Inter, -apple-system, sans-serif;
+    color: var(--phone-key-text);
+  }
+
+  body:not(.desktop-keyboard-ui) #typeView #keyboard.native-phone .key:focus-visible {
+    outline: 2px solid #287beb;
+    outline-offset: 1px;
+  }
+
+  /* Gaming RGB uses the same tidy iPhone geometry with a dark surface. */
+  body.theme-rgb:not(.desktop-keyboard-ui) #typeView #keyboard.native-phone {
+    --phone-deck: #25262a;
+    --phone-key: #45464a;
+    --phone-key-text: #fff;
+    --phone-key-border: #45464a;
+    --phone-key-shadow: #222328;
+    --phone-control: #606269;
+    --phone-control-text: #fff;
+  }
+
+  body.theme-rgb:not(.desktop-keyboard-ui) #typeView #keyboard.native-phone .key {
+    background: var(--phone-key);
+    color: var(--phone-key-text);
+    border: 1px solid var(--phone-key-border);
+    box-shadow: 0 1px 0 var(--phone-key-shadow);
+    text-shadow: none;
+  }
+  body.theme-rgb:not(.desktop-keyboard-ui) #typeView #keyboard.native-phone .phone-control {
+    background: var(--phone-control);
+    color: var(--phone-control-text);
+  }
+  body.theme-rgb:not(.desktop-keyboard-ui) #typeView #keyboard.native-phone .native-shift[aria-pressed='true'] {
+    background: #5a85b8;
+    color: #fff;
   }
 }
 
 @media (max-width: 359px) {
-  body:not(.desktop-keyboard-ui) #typeView #keyboard .key-row { gap: 2px; }
-  body:not(.desktop-keyboard-ui) #typeView #keyboard .key { font-size: .73rem; }
+  body:not(.desktop-keyboard-ui) #typeView #keyboard.native-phone {
+    padding-inline: 3px;
+  }
+  body:not(.desktop-keyboard-ui) #typeView #keyboard.native-phone .key-row {gap: 2px;}
+  body:not(.desktop-keyboard-ui) #typeView #keyboard.native-phone .key {font-size: .98rem;}
 }

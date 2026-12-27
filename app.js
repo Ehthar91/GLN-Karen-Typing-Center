@@ -1,4 +1,4 @@
-const editor=document.querySelector('#editor');const keyboard=document.querySelector('#keyboard');const count=document.querySelector('#count');const toast=document.querySelector('#toast');let shifted=false;let savedLanguage=localStorage.getItem('typingLanguage');let typingLanguage=['ksw','pwo','en'].includes(savedLanguage)?savedLanguage:'ksw';
+const editor=document.querySelector('#editor');const keyboard=document.querySelector('#keyboard');const count=document.querySelector('#count');const toast=document.querySelector('#toast');let shifted=false;let mobileSymbolLayer=false;let savedLanguage=localStorage.getItem('typingLanguage');let typingLanguage=['ksw','pwo','en'].includes(savedLanguage)?savedLanguage:'ksw';
 // Mappings shared with the dedicated Type page to prevent keyboard-layout drift.
 const rows=window.GLN_TYPING_LAYOUTS.ksw;
 const englishRows=window.GLN_TYPING_LAYOUTS.en;
@@ -51,15 +51,82 @@ function renderUnifiedDesktopKeyboard(box,{language=typingLanguage,shifted=false
   [['Alt','Alt'],['Ctrl','Ctrl']].forEach(([label,display])=>bottom.appendChild(unifiedDesktopControl(label,display,()=>{},'system-key')));
   box.appendChild(bottom)
 }
+// Compact iOS-inspired phone layout. Every physical S'gaw/Pwo/English key remains
+// available: letters on the first layer, digits and extra punctuation under 123.
+// This never changes the Unicode mapping or the desktop/Type Studio keyboard.
+const mobileLetterKeyCodes=[
+  ['q','w','e','r','t','y','u','i','o','p','['],
+  [']','\\','a','s','d','f','g','h','j','k','l'],
+  ['z','x','c','v','b','n','m',',','.']
+];
+const mobileSymbolKeyCodes=[
+  ['`','1','2','3','4','5','6','7','8','9','0'],
+  ['-','=',';',"'",'/']
+];
+function mobileKeyFromCode(code,byCode){
+  const mapping=byCode.get(code);
+  if(!mapping)return null;
+  const value=shifted?mapping[2]:mapping[1];
+  const button=makeKey(code,value);
+  button.setAttribute('aria-label',value+' (keyboard '+code+')');
+  button.title=code;
+  return button;
+}
+function addMobileRow(codes,byCode,{modifierRow=false,symbolRow=false}={}){
+  const el=document.createElement('div');
+  el.className='key-row native-key-row'+(symbolRow?' native-symbol-row':'');
+  if(modifierRow){
+    const shift=makePhoneControl('Shift','⇧',()=>setShift(!shifted));
+    shift.classList.add('native-shift');
+    shift.setAttribute('aria-label',shifted?'Turn Shift off':'Turn Shift on');
+    shift.setAttribute('aria-pressed',String(shifted));
+    el.appendChild(shift);
+  }
+  codes.forEach(code=>{const button=mobileKeyFromCode(code,byCode);if(button)el.appendChild(button)});
+  if(modifierRow){
+    const back=makePhoneControl('Backspace','⌫',()=>insert('Backspace'));
+    back.classList.add('native-backspace');
+    back.setAttribute('aria-label','Backspace');
+    el.appendChild(back);
+  }
+  keyboard.appendChild(el);
+}
 function render(){
-  keyboard.innerHTML='';const mobile=phoneKeyboard(),layout=rowsForLanguage();
+  keyboard.innerHTML='';
+  const mobile=phoneKeyboard(),layout=rowsForLanguage();
   if(!mobile){
-    renderUnifiedDesktopKeyboard(keyboard,{language:typingLanguage,shifted,onKey:value=>insert(value),onBackspace:()=>insert('Backspace'),onEnter:()=>insert('Enter'),onShift:on=>setShift(on),onCaps:on=>setShift(on),onTab:()=>insert('	')});
-    return
+    keyboard.classList.remove('native-phone');
+    renderUnifiedDesktopKeyboard(keyboard,{language:typingLanguage,shifted,onKey:value=>insert(value),onBackspace:()=>insert('Backspace'),onEnter:()=>insert('Enter'),onShift:on=>setShift(on),onCaps:on=>setShift(on),onTab:()=>insert('\t')});
+    return;
   }
   keyboard.classList.remove('real-keyboard');
-  layout.forEach((row,rowIndex)=>{const el=document.createElement('div');el.className=`key-row keyboard-row-${rowIndex}`;if(rowIndex===layout.length-1)el.appendChild(makePhoneControl('Shift','⇧ Shift',()=>setShift(!shifted)));row.forEach(([latin,normal,shift])=>el.appendChild(makeKey(latin,shifted?shift:normal)));if(rowIndex===layout.length-1)el.appendChild(makePhoneControl('Backspace','⌫',()=>insert('Backspace')));keyboard.appendChild(el)});
-  const bottom=document.createElement('div');bottom.className='key-row phone-bottom-row keyboard-row-bottom';const space=makeKey('Space','Space',' ');space.classList.add('wide','space');bottom.appendChild(space);const enter=makePhoneControl('Enter','↵',()=>insert('Enter'));enter.classList.add('wide');bottom.appendChild(enter);keyboard.appendChild(bottom)
+  keyboard.classList.add('native-phone');
+  keyboard.dataset.mobileLayer=mobileSymbolLayer?'symbols':'letters';
+  const byCode=new Map(layout.flat().map(entry=>[entry[0],entry]));
+  if(mobileSymbolLayer){
+    addMobileRow(mobileSymbolKeyCodes[0],byCode);
+    addMobileRow(mobileSymbolKeyCodes[1],byCode,{modifierRow:true,symbolRow:true});
+  }else{
+    addMobileRow(mobileLetterKeyCodes[0],byCode);
+    addMobileRow(mobileLetterKeyCodes[1],byCode);
+    addMobileRow(mobileLetterKeyCodes[2],byCode,{modifierRow:true});
+  }
+  const bottom=document.createElement('div');
+  bottom.className='key-row native-phone-bottom phone-bottom-row';
+  const layer=makePhoneControl('Symbols',mobileSymbolLayer?'ABC':'123',()=>{
+    mobileSymbolLayer=!mobileSymbolLayer;render();
+    if(phoneEditorInteracted)editor.focus({preventScroll:true});
+  });
+  layer.classList.add('native-layer-toggle');
+  layer.setAttribute('aria-label',mobileSymbolLayer?'Show letters':'Show numbers and symbols');
+  bottom.appendChild(layer);
+  const space=makeKey('Space','space',' ');space.classList.add('wide','space');
+  space.setAttribute('aria-label','Space');
+  bottom.appendChild(space);
+  const enter=makePhoneControl('Enter','↵',()=>insert('Enter'));
+  enter.classList.add('native-enter');enter.setAttribute('aria-label','Enter');
+  bottom.appendChild(enter);
+  keyboard.appendChild(bottom);
 }
 function makeKey(label,char,value=char){const b=document.createElement('button');b.type='button';b.className='key';b.dataset.value=value;b.dataset.code=label;b.innerHTML=`<small>${label==='Space'?'':label}</small>${char}`;b.addEventListener('click',()=>insert(value));return b}
 function previousTextBoundary(text,index){if(!index)return 0;if(typeof Intl.Segmenter==='function'){const segments=[...new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(text.slice(0,index))];return segments.length?segments[segments.length-1].index:0}const points=Array.from(text.slice(0,index));return index-(points.pop()||'').length}
@@ -110,7 +177,7 @@ function showToast(message){toast.textContent=message;toast.classList.add('show'
 function languageName(){return typingLanguage==='en'?'English':typingLanguage==='pwo'?'Pwo Karen':'S’gaw Karen'}
 function languageTag(){return typingLanguage==='en'?'en':typingLanguage==='pwo'?'kjp':'ksw'}
 function updateLanguageInterface(){const english=typingLanguage==='en',pwo=typingLanguage==='pwo',name=languageName();document.querySelector('#languageKaren').classList.toggle('active',typingLanguage==='ksw');document.querySelector('#languagePwo').classList.toggle('active',pwo);document.querySelector('#languageEnglish').classList.toggle('active',english);document.querySelector('#typeEyebrow').textContent=english?'ENGLISH · QWERTY':pwo?'PWO KAREN · EASTERN PWO':'S’GAW KAREN · ကညီကျိာ်';document.querySelector('#editor-title').textContent=`Type in ${name}`;document.querySelector('#typeHint').textContent=english?'Standard QWERTY layout — use your keyboard or tap below.':pwo?'Keyman Eastern Pwo Karen layout — use your English keyboard or tap below.':'KarenKNU layout — use your English keyboard or tap below.';document.querySelector('#guide').textContent=english?'This is the standard English QWERTY layout. Press Shift for capital letters and symbols.':pwo?'This is the Keyman Eastern Pwo Karen 1.1 layout. Each key shows its English shortcut. Press Shift for the second layer.':'This is the KarenKNU S’gaw Karen layout. Each key shows its English shortcut. Press Shift for the second layer.';document.querySelector('#gamesEyebrow').textContent=`${name.toUpperCase()} TYPING GAMES`;document.querySelector('#gamesHint').textContent=`Practice ${name} while building speed and accuracy.`;document.querySelector('#practiceEyebrow').textContent=`${name.toUpperCase()} TYPING PRACTICE`;document.querySelector('[data-game="sprint"] small').textContent=`Type as many ${name} words as you can in 45 seconds.`;document.querySelector('[data-game="rain"] small').textContent=`Type each ${name} word before it reaches the bottom.`;editor.lang=languageTag();editor.placeholder=english?'Type here…':pwo?'Type Pwo Karen here…':'ဒိလီၤလံာ်ဖဲအံၤ...';setShift(false);render()}
-function setTypingLanguage(language){typingLanguage=['ksw','pwo','en'].includes(language)?language:'ksw';localStorage.setItem('typingLanguage',typingLanguage);updateLanguageInterface();window.dispatchEvent(new CustomEvent('typinglanguagechange',{detail:{language:typingLanguage}}));if(!document.querySelector('#typeView').hidden)editor.focus()}
+function setTypingLanguage(language){mobileSymbolLayer=false;typingLanguage=['ksw','pwo','en'].includes(language)?language:'ksw';localStorage.setItem('typingLanguage',typingLanguage);updateLanguageInterface();window.dispatchEvent(new CustomEvent('typinglanguagechange',{detail:{language:typingLanguage}}));if(!document.querySelector('#typeView').hidden)editor.focus()}
 function configurePhoneEditor(){const mobile=phoneKeyboard();document.body.classList.toggle('desktop-keyboard-ui',!mobile);editor.readOnly=false;editor.inputMode=mobile?'none':'text';editor.setAttribute('aria-label',mobile?'Editable text area. Use the on-screen keyboard below.':'Typing text editor')}
 document.querySelector('#languageKaren').onclick=()=>setTypingLanguage('ksw');document.querySelector('#languagePwo').onclick=()=>setTypingLanguage('pwo');document.querySelector('#languageEnglish').onclick=()=>setTypingLanguage('en');configurePhoneEditor();updateLanguageInterface();restoreRegularTypeDraft();
 window.addEventListener('resize',()=>{configurePhoneEditor();render()});
