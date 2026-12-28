@@ -335,3 +335,38 @@
     margin-inline: auto;
   }
 }
+
+
+/* GLN Practice: proportional physical keyboard at split-window sizes.
+   Override prior max-content/overflow-x:auto rules; mobile layout unchanged. */
+@media screen and (min-width: 721px) and (max-width: 1199px) {
+  body.desktop-keyboard-ui #practiceView .practice-keyboard-card { min-width: 0; }
+  body.desktop-keyboard-ui #practiceView #practiceKeyboard.real-keyboard {
+    box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%;
+    overflow-x: hidden !important; overflow-y: visible !important;
+  }
+  body.desktop-keyboard-ui #practiceView #practiceKeyboard.real-keyboard .key-row {
+    box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%;
+    justify-content: center; gap: clamp(2px, .42vw, 6px);
+  }
+  body.desktop-keyboard-ui #practiceView #practiceKeyboard.real-keyboard .key {
+    box-sizing: border-box; width: 0; flex: 1 1 0 !important;
+    min-width: 0 !important; max-width: none !important;
+    height: clamp(40px, 5vw, 58px); padding-inline: 1px;
+    border-radius: 7px; font-size: clamp(.85rem, 1.55vw, 1.3rem);
+  }
+  body.desktop-keyboard-ui #practiceView #practiceKeyboard.real-keyboard .key.wide,
+  body.desktop-keyboard-ui #practiceView #practiceKeyboard.real-keyboard .key.modifier {
+    flex: 1.55 1 0 !important; font-size: clamp(.54rem, .78vw, .78rem);
+    white-space: nowrap;
+  }
+  body.desktop-keyboard-ui #practiceView #practiceKeyboard.real-keyboard .key.space {
+    flex: 5.2 1 0 !important; width: 0; max-width: none !important;
+  }
+  body.desktop-keyboard-ui #practiceView #practiceKeyboard.real-keyboard .key small {
+    top: 2px; left: 3px; font-size: clamp(.4rem, .65vw, .57rem);
+  }
+  body.desktop-keyboard-ui #practiceView #practiceKeyboard.real-keyboard .keyboard-row-bottom {
+    padding-inline: 4%; box-sizing: border-box;
+  }
+}

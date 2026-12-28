@@ -217,3 +217,65 @@ body.theme-rgb #typeView .type-focus-button:hover { background: #18466e; }
     justify-content: flex-start;
   }
 }
+
+
+/* GLN responsive physical keyboard (2026-12-28).
+   Keep all desktop keys visible in split-screen windows; no horizontal scrolling.
+   Mobile's dedicated iPhone-style keyboard is unaffected. */
+@media screen and (min-width: 721px) and (max-width: 1199px) {
+  body.desktop-keyboard-ui #typeView #keyboard.real-keyboard {
+    width: 100%; min-width: 0; max-width: 100%;
+    overflow-x: hidden !important; overflow-y: visible !important;
+  }
+  body.desktop-keyboard-ui #typeView #keyboard.real-keyboard .key-row {
+    width: 100%; min-width: 0; max-width: 100%;
+    box-sizing: border-box; gap: clamp(2px, .42vw, 6px);
+    justify-content: center;
+  }
+  body.desktop-keyboard-ui #typeView #keyboard.real-keyboard .key {
+    box-sizing: border-box; flex: 1 1 0 !important;
+    width: 0; min-width: 0 !important; max-width: none !important;
+    height: clamp(40px, 5vw, 58px);
+    padding-inline: 1px; border-radius: 7px;
+    font-size: clamp(.85rem, 1.55vw, 1.3rem);
+  }
+  body.desktop-keyboard-ui #typeView #keyboard.real-keyboard .key.wide,
+  body.desktop-keyboard-ui #typeView #keyboard.real-keyboard .key.modifier {
+    flex: 1.55 1 0 !important; font-size: clamp(.54rem, .78vw, .78rem);
+    white-space: nowrap;
+  }
+  body.desktop-keyboard-ui #typeView #keyboard.real-keyboard .key.space {
+    flex: 5.2 1 0 !important; width: 0; min-width: 0 !important; max-width: none !important;
+  }
+  body.desktop-keyboard-ui #typeView #keyboard.real-keyboard .key small {
+    top: 2px; left: 3px; font-size: clamp(.4rem, .65vw, .57rem);
+  }
+  body.desktop-keyboard-ui #typeView #keyboard.real-keyboard .keyboard-row-bottom {
+    padding-inline: 4%; box-sizing: border-box;
+  }
+}
+/* When a small desktop window crosses the phone breakpoint, retain its physical
+   layout if desktop-keyboard-ui is still active; actual phones keep mobile UI. */
+@media screen and (max-width: 720px) {
+  body.desktop-keyboard-ui #typeView #keyboard.real-keyboard {
+    width: 100%; min-width: 0; overflow-x: hidden !important;
+  }
+  body.desktop-keyboard-ui #typeView #keyboard.real-keyboard .key-row {
+    width: 100%; min-width: 0; max-width: 100%; gap: 2px;
+  }
+  body.desktop-keyboard-ui #typeView #keyboard.real-keyboard .key {
+    box-sizing: border-box; flex: 1 1 0 !important;
+    width: 0; min-width: 0 !important; max-width: none !important;
+    height: 42px; padding-inline: 0; font-size: .88rem;
+  }
+  body.desktop-keyboard-ui #typeView #keyboard.real-keyboard .key.wide,
+  body.desktop-keyboard-ui #typeView #keyboard.real-keyboard .key.modifier {
+    flex: 1.5 1 0 !important; font-size: .52rem;
+  }
+  body.desktop-keyboard-ui #typeView #keyboard.real-keyboard .key.space {
+    flex: 5 1 0 !important; width: 0;
+  }
+  body.desktop-keyboard-ui #typeView #keyboard.real-keyboard .keyboard-row-bottom {
+    padding-inline: 0;
+  }
+}
