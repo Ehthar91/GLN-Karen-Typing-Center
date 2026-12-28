@@ -133,3 +133,33 @@ body.theme-rgb #typeView .type-focus-button:hover { background: #18466e; }
   /* Mobile and small-screen layouts keep their existing designs. */
   #typeView .type-focus-button { display: none; }
 }
+
+
+/* GLN site-wide desktop workspace expansion (2026-12-28)
+   Geometry only. Do not modify keyboard mappings, game logic, embedded app sizing,
+   mobile layouts, focus mode, kiosk views, or printable reports. */
+@media screen and (min-width: 1200px) {
+  /* Match the Type workspace width, without changing small-screen navigation. */
+  .topbar {
+    padding-left: max(24px, calc((100vw - min(1920px, 95vw)) / 2));
+    padding-right: max(24px, calc((100vw - min(1920px, 95vw)) / 2));
+  }
+  #practiceView.workspace,
+  #gamesView.workspace {
+    width: 100%;
+    max-width: 1920px;
+    padding-left: clamp(20px, 2.35vw, 48px);
+    padding-right: clamp(20px, 2.35vw, 48px);
+  }
+  /* The Classroom Tools canvas is already full-width; only unify its gutters. */
+  body:not(.quiz-kiosk-mode):not(.print-grouping):not(.print-quiz) #calculatorView.calculator-view {
+    padding-left: clamp(20px, 2.35vw, 48px);
+    padding-right: clamp(20px, 2.35vw, 48px);
+  }
+}
+@media screen and (min-width: 1500px) {
+  /* Wide selection cards without widening individual live-game controls. */
+  #gamesView #gameGrid.game-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
