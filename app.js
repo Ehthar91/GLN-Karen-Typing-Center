@@ -186,3 +186,41 @@ function setTypingLanguage(language){mobileSymbolLayer=false;typingLanguage=['ks
 function configurePhoneEditor(){const mobile=phoneKeyboard();document.body.classList.toggle('desktop-keyboard-ui',!mobile);editor.readOnly=false;editor.inputMode=mobile?'none':'text';editor.setAttribute('aria-label',mobile?'Editable text area. Use the on-screen keyboard below.':'Typing text editor')}
 document.querySelector('#languageKaren').onclick=()=>setTypingLanguage('ksw');document.querySelector('#languagePwo').onclick=()=>setTypingLanguage('pwo');document.querySelector('#languageEnglish').onclick=()=>setTypingLanguage('en');configurePhoneEditor();updateLanguageInterface();restoreRegularTypeDraft();
 window.addEventListener('resize',()=>{configurePhoneEditor();render()});
+
+
+// Regular Type: optional distraction-free desktop workspace. No editor data,
+// keyboard mapping, autosave key or Type Studio behavior is changed by this UI.
+(function installTypeFocusMode(){
+  const typeView=document.querySelector('#typeView');
+  const actions=typeView?.querySelector('.type-heading-actions');
+  if(!typeView||!actions||actions.querySelector('.type-focus-button'))return;
+
+  const button=document.createElement('button');
+  button.type='button';
+  button.className='type-focus-button';
+  button.setAttribute('aria-label','Enter distraction-free focus mode');
+  button.setAttribute('aria-pressed','false');
+  button.textContent='⛶ Focus Mode';
+  actions.appendChild(button);
+
+  function setFocusMode(enabled){
+    const active=Boolean(enabled)&&window.matchMedia('(min-width:900px)').matches&&!typeView.hidden;
+    document.body.classList.toggle('type-focus-mode',active);
+    button.setAttribute('aria-pressed',String(active));
+    button.setAttribute('aria-label',active?'Exit distraction-free focus mode':'Enter distraction-free focus mode');
+    button.textContent=active?'↙ Exit Focus':'⛶ Focus Mode';
+    if(active){ window.scrollTo({top:0,behavior:'instant'}); }
+  }
+  button.addEventListener('click',()=>setFocusMode(!document.body.classList.contains('type-focus-mode')));
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&document.body.classList.contains('type-focus-mode')){
+      setFocusMode(false);
+    }
+  });
+  window.addEventListener('resize',()=>{
+    if(document.body.classList.contains('type-focus-mode')&&window.innerWidth<900)setFocusMode(false);
+  });
+  window.addEventListener('hashchange',()=>{
+    if(location.hash&&location.hash!=='#type')setFocusMode(false);
+  });
+})();

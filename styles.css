@@ -41,3 +41,95 @@ body.theme-rgb #typeView .type-studio-link:hover { background:#233f61; color:#ff
   #typeView .type-heading-meta { align-items:flex-start; gap:9px; margin-top:13px; }
   #typeView .type-heading-meta .hint { text-align:left; }
 }
+
+
+/* GLN regular Type desktop: expanded workspace and focus mode (2026-12-28).
+   Scoped to #typeView so Practice, Games, Tools, Type Studio and phone UI are unchanged. */
+@media (min-width: 900px) {
+  #typeView.workspace {
+    width: 100%;
+    max-width: 1920px;
+    padding: clamp(26px, 3.1vh, 42px) clamp(20px, 2.35vw, 48px) 36px;
+  }
+  #typeView .workspace-heading { margin-bottom: 16px; }
+  #typeView #editor {
+    min-height: clamp(255px, 29vh, 410px);
+    padding: 28px 32px;
+  }
+  #typeView .editor-card { margin-bottom: 18px; }
+  #typeView .keyboard-card { padding: 20px; }
+  /* Desktop keycaps stretch into the extra width without changing their mappings. */
+  body.desktop-keyboard-ui #typeView #keyboard.real-keyboard .key-row {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+  body.desktop-keyboard-ui #typeView #keyboard.real-keyboard .key:not(.modifier):not(.space) {
+    flex: 1 1 0;
+    min-width: 35px;
+    max-width: none;
+  }
+  body.desktop-keyboard-ui #typeView #keyboard.real-keyboard .key.space {
+    flex: 1 1 auto;
+    width: auto;
+    max-width: min(780px, 65%);
+  }
+  body.desktop-keyboard-ui #typeView #keyboard.real-keyboard .keyboard-row-bottom {
+    padding-left: 8%;
+    padding-right: 8%;
+  }
+}
+
+/* Desktop-only focus action, inserted by app.js in the heading toolbar. */
+#typeView .type-focus-button {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 7px 13px;
+  border: 1px solid #9bb4d0;
+  border-radius: 9px;
+  background: #e6f1ff;
+  color: #174b83;
+  font: 750 .82rem Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background .15s, border-color .15s;
+}
+#typeView .type-focus-button:hover { background: #d4e8ff; border-color: #5a93d1; }
+#typeView .type-focus-button:focus-visible { outline: 3px solid #338cf0; outline-offset: 3px; }
+body.theme-rgb #typeView .type-focus-button {
+  background: #123353;
+  border-color: #438eb1;
+  color: #d4f4ff;
+}
+body.theme-rgb #typeView .type-focus-button:hover { background: #18466e; }
+
+/* Focus Mode keeps the editor and keyboard, but removes navigation and promotions. */
+@media (min-width: 900px) {
+  body.type-focus-mode .topbar,
+  body.type-focus-mode::before,
+  body.type-focus-mode::after,
+  body.type-focus-mode #typeView .chrome-extension-promo,
+  body.type-focus-mode #typeView .privacy,
+  body.type-focus-mode #typeView .type-heading-meta .hint,
+  body.type-focus-mode #typeView .type-heading-meta .type-studio-link {
+    display: none !important;
+  }
+  body.type-focus-mode #typeView.workspace {
+    max-width: none;
+    padding-top: 18px;
+    padding-bottom: 18px;
+  }
+  body.type-focus-mode #typeView #editor {
+    min-height: clamp(320px, 41vh, 610px);
+  }
+  body.type-focus-mode #typeView .workspace-heading { align-items: center; margin-bottom: 12px; }
+  body.type-focus-mode #typeView .eyebrow { display: none; }
+}
+@media (max-width: 899px) {
+  /* Mobile and small-screen layouts keep their existing designs. */
+  #typeView .type-focus-button { display: none; }
+}
