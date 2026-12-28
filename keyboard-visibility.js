@@ -23,6 +23,21 @@
       cursor:pointer; white-space:nowrap; line-height:1.35;
     }
     .gln-keyboard-visibility-button:hover {filter:brightness(.96);}
+    /* Gaming RGB: match the site's dark glass controls; Classic Light stays unchanged. */
+    body.theme-rgb .gln-keyboard-visibility-button {
+      color:#e7f2ff !important;
+      background:linear-gradient(180deg,#193653,#0c1a31) !important;
+      border:1px solid #337caa !important;
+      box-shadow:inset 0 1px 0 rgba(150,220,255,.15),0 0 10px rgba(0,177,255,.12) !important;
+    }
+    body.theme-rgb .gln-keyboard-visibility-button:hover {
+      background:linear-gradient(180deg,#224c70,#122642) !important;
+      border-color:#6ad2ff !important;
+    }
+    body.theme-rgb .gln-keyboard-visibility-button:active {
+      background:#153657 !important;
+    }
+
     .gln-keyboard-visibility-button:focus-visible {outline:3px solid #277eda;outline-offset:2px;}
     .keyboard-top .gln-keyboard-visibility-button {margin-left:auto;}
     @media (max-width:600px) {
