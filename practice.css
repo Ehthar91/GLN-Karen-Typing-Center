@@ -281,3 +281,57 @@
 
 /* Desktop/Chromebook learning hint: both Shift keys glow only when Shift is required. */
 .keyboard .key.desktop-shift-hint{border-color:#f0b429!important;background:#fff1b8!important;color:#6b4600!important;box-shadow:0 0 0 3px rgba(240,180,41,.24),0 0 18px rgba(240,180,41,.34)!important}
+
+
+/* GLN Practice: proportional desktop keyboard across expanded workspace.
+   Applies ONLY to the Practice keyboard (not regular Type, Studio, Games or phones). */
+@media screen and (min-width: 1200px) {
+  body.desktop-keyboard-ui #practiceView .practice-keyboard-card {
+    min-width: 0;
+  }
+  body.desktop-keyboard-ui #practiceView #practiceKeyboard.real-keyboard {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    overflow-x: auto;
+  }
+  body.desktop-keyboard-ui #practiceView #practiceKeyboard.real-keyboard .key-row {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+  body.desktop-keyboard-ui #practiceView #practiceKeyboard.real-keyboard .key:not(.modifier):not(.game-control):not(.wide):not(.space) {
+    flex: 1 1 0;
+    min-width: 36px;
+    max-width: none;
+  }
+  body.desktop-keyboard-ui #practiceView #practiceKeyboard.real-keyboard .keyboard-row-bottom {
+    padding-inline: clamp(0px, 5vw, 95px);
+  }
+  body.desktop-keyboard-ui #practiceView #practiceKeyboard.real-keyboard .key.space {
+    flex: 1 1 auto;
+    width: auto;
+    max-width: none;
+  }
+}
+
+/* Medium desktop / Chromebook split windows: retain readable desktop keycaps
+   and allow scrolling, rather than clipping the rightmost keys. */
+@media screen and (min-width: 721px) and (max-width: 1199px) {
+  body.desktop-keyboard-ui #practiceView .practice-keyboard-card {
+    min-width: 0;
+  }
+  body.desktop-keyboard-ui #practiceView #practiceKeyboard.real-keyboard {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto !important;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+  }
+  body.desktop-keyboard-ui #practiceView #practiceKeyboard.real-keyboard .key-row {
+    width: max-content;
+    min-width: 100%;
+    justify-content: flex-start;
+    margin-inline: auto;
+  }
+}
