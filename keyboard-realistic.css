@@ -168,3 +168,112 @@ body.desktop-keyboard-ui .keyboard{overflow-x:auto}
 @media (prefers-reduced-motion:reduce){
   :where(body.desktop-keyboard-ui) :where(.keyboard) .key{transition:none}
 }
+
+
+/* GLN 2026-12-28 — one responsive sizing rule for the shared physical
+   desktop keyboard in Type, Practice, Games, Typing Adventure, Tug of War,
+   Car Race, and Quiz. The phone's separate iPhone-style keyboard is excluded
+   because it does not use desktop-keyboard-ui. No key mappings are changed. */
+body.desktop-keyboard-ui :is(
+  #keyboard, #practiceKeyboard, #gameKeyboard,
+  #customGameKeyboard, #raceKeyboard, #quizKeyboard
+).keyboard.real-keyboard {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: hidden !important;
+  overflow-y: visible !important;
+  padding-inline: clamp(5px, 1.15vw, 18px);
+  gap: clamp(3px, .6vw, 8px);
+}
+body.desktop-keyboard-ui :is(
+  #keyboard, #practiceKeyboard, #gameKeyboard,
+  #customGameKeyboard, #raceKeyboard, #quizKeyboard
+).keyboard.real-keyboard .key-row {
+  box-sizing: border-box;
+  display: flex;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  margin-inline: 0;
+  padding-inline: 0;
+  justify-content: center;
+  gap: clamp(2px, .42vw, 7px);
+}
+body.desktop-keyboard-ui :is(
+  #keyboard, #practiceKeyboard, #gameKeyboard,
+  #customGameKeyboard, #raceKeyboard, #quizKeyboard
+).keyboard.real-keyboard .key {
+  box-sizing: border-box;
+  min-width: 0 !important;
+  width: 0 !important;
+  max-width: none !important;
+  flex: 1 1 0% !important;
+  height: clamp(35px, 4.1vw, 60px);
+  padding: clamp(6px, .85vw, 12px) 1px 3px;
+  border-radius: clamp(4px, .55vw, 8px);
+  font-size: clamp(.74rem, 1.4vw, 1.52rem);
+  overflow: hidden;
+  text-overflow: clip;
+}
+body.desktop-keyboard-ui :is(
+  #keyboard, #practiceKeyboard, #gameKeyboard,
+  #customGameKeyboard, #raceKeyboard, #quizKeyboard
+).keyboard.real-keyboard .key:is(.modifier, .game-control, .wide):not(.space) {
+  width: 0 !important;
+  flex: 1.65 1 0% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  padding-inline: 1px;
+  font-size: clamp(.44rem, .73vw, .75rem);
+  white-space: nowrap;
+}
+body.desktop-keyboard-ui :is(
+  #keyboard, #practiceKeyboard, #gameKeyboard,
+  #customGameKeyboard, #raceKeyboard, #quizKeyboard
+).keyboard.real-keyboard .key.space {
+  width: 0 !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  flex: 5.4 1 0% !important;
+  font-size: clamp(.57rem, .8vw, .78rem);
+}
+body.desktop-keyboard-ui :is(
+  #keyboard, #practiceKeyboard, #gameKeyboard,
+  #customGameKeyboard, #raceKeyboard, #quizKeyboard
+).keyboard.real-keyboard .keyboard-row-bottom {
+  padding-inline: clamp(0px, 3.5vw, 80px);
+}
+body.desktop-keyboard-ui :is(
+  #keyboard, #practiceKeyboard, #gameKeyboard,
+  #customGameKeyboard, #raceKeyboard, #quizKeyboard
+).keyboard.real-keyboard .key small {
+  left: clamp(1px, .35vw, 7px);
+  top: 2px;
+  font-size: clamp(.36rem, .57vw, .58rem);
+}
+/* Split-screen Chrome and Chromebook windows still receive desktop keyboard
+   mapping, but no horizontal keyboard scroll. On phones the existing mobile
+   renderer and mobile-keyboard.css remain authoritative. */
+@media (max-width: 720px) {
+  body.desktop-keyboard-ui :is(
+    #keyboard, #practiceKeyboard, #gameKeyboard,
+    #customGameKeyboard, #raceKeyboard, #quizKeyboard
+  ).keyboard.real-keyboard {
+    padding-inline: 3px;
+  }
+  body.desktop-keyboard-ui :is(
+    #keyboard, #practiceKeyboard, #gameKeyboard,
+    #customGameKeyboard, #raceKeyboard, #quizKeyboard
+  ).keyboard.real-keyboard .key-row {
+    gap: 2px;
+    padding-inline: 0;
+  }
+  body.desktop-keyboard-ui :is(
+    #keyboard, #practiceKeyboard, #gameKeyboard,
+    #customGameKeyboard, #raceKeyboard, #quizKeyboard
+  ).keyboard.real-keyboard .keyboard-row-bottom {
+    padding-inline: 0;
+  }
+}
