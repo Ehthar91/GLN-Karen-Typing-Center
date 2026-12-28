@@ -163,6 +163,39 @@ function restoreRegularTypeDraft(){
 }
 // Save on normal input, as well as explicit edits from the on-screen keyboard.
 // Also persist before the browser backgrounds or closes the page.
+// A programmatic Clear bypasses the browser's native text undo stack.
+// Keep one in-memory snapshot so Undo (or Cmd/Ctrl+Z) can reverse Clear.
+// This does not change Type Studio or the regular editor's persisted draft.
+let clearedEditorSnapshot=null;
+function clearRegularTypeEditor(){
+  if(!editor.value)return;
+  clearedEditorSnapshot={text:editor.value,start:editor.selectionStart,end:editor.selectionEnd};
+  editor.value='';
+  updateCount();
+  saveRegularTypeDraft();
+  editor.focus();
+  showToast('Text cleared — Undo to restore');
+}
+function undoRegularTypeEditor(){
+  if(clearedEditorSnapshot){
+    const snapshot=clearedEditorSnapshot;
+    clearedEditorSnapshot=null;
+    editor.value=snapshot.text;
+    updateCount();
+    saveRegularTypeDraft();
+    editor.focus();
+    try{editor.setSelectionRange(snapshot.start,snapshot.end)}catch(_error){}
+    showToast('Text restored');
+    return;
+  }
+  editor.focus();
+  document.execCommand('undo');
+  updateCount();
+  saveRegularTypeDraft();
+}
+// Once new text is entered after Clear, let ordinary typing take precedence;
+// don't unexpectedly replace the newly written text with an older draft.
+editor.addEventListener('input',()=>{if(editor.value)clearedEditorSnapshot=null});
 editor.addEventListener('input',saveRegularTypeDraft);
 window.addEventListener('pagehide',saveRegularTypeDraft);
 document.addEventListener('visibilitychange',()=>{
@@ -174,10 +207,10 @@ editor.addEventListener('focus',()=>{if(phoneKeyboard())phoneEditorInteracted=tr
 function setShift(on){shifted=on;document.querySelector('#normalMode').classList.toggle('active',!on);document.querySelector('#shiftMode').classList.toggle('active',on);render();if(phoneKeyboard()&&phoneEditorInteracted&&!document.querySelector('#typeView').hidden)editor.focus({preventScroll:true})}
 document.querySelector('#normalMode').onclick=()=>setShift(false);document.querySelector('#shiftMode').onclick=()=>setShift(true);
 function physicalKey(e){if(e.code.startsWith('Key'))return e.code.slice(3).toLowerCase();if(e.code.startsWith('Digit'))return e.code.slice(5);return({Backquote:'`',Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']',Backslash:'\\',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/'}[e.code]||e.key.toLowerCase())}
-editor.addEventListener('input',updateCount);editor.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==='Shift'){setShift(true);return}const key=physicalKey(e),match=rowsForLanguage().flat().find(([mapped])=>mapped===key);if(match){if(typingLanguage!=='en'){e.preventDefault();insert(e.shiftKey?match[2]:match[1])}flashKey(match[0])}});editor.addEventListener('keyup',e=>{if(e.key==='Shift')setShift(false)});
+editor.addEventListener('input',updateCount);editor.addEventListener('keydown',e=>{if(clearedEditorSnapshot&&(e.metaKey||e.ctrlKey)&&!e.altKey&&!e.shiftKey&&e.key.toLowerCase()==='z'){e.preventDefault();undoRegularTypeEditor();return}if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==='Shift'){setShift(true);return}const key=physicalKey(e),match=rowsForLanguage().flat().find(([mapped])=>mapped===key);if(match){if(typingLanguage!=='en'){e.preventDefault();insert(e.shiftKey?match[2]:match[1])}flashKey(match[0])}});editor.addEventListener('keyup',e=>{if(e.key==='Shift')setShift(false)});
 function flashKey(code){const b=[...document.querySelectorAll('.key')].find(k=>k.dataset.code===code);if(b){b.classList.add('pressed');setTimeout(()=>b.classList.remove('pressed'),110)}}
 document.querySelector('#copy').onclick=async()=>{if(!editor.value){showToast('Type something first');return}try{await navigator.clipboard.writeText(editor.value)}catch{editor.select();document.execCommand('copy')}document.querySelector('#copyText').textContent='Copied';showToast('Copied to clipboard');setTimeout(()=>document.querySelector('#copyText').textContent='Copy text',1400)};
-document.querySelector('#clear').onclick=()=>{if(!editor.value)return;editor.value='';updateCount();saveRegularTypeDraft();editor.focus();showToast('Text cleared')};document.querySelector('#selectAll').onclick=()=>{editor.focus();editor.select()};document.querySelector('#undo').onclick=()=>{editor.focus();document.execCommand('undo');updateCount();saveRegularTypeDraft()};document.querySelector('#toggleGuide').onclick=()=>{const g=document.querySelector('#guide');g.hidden=!g.hidden};
+document.querySelector('#clear').onclick=clearRegularTypeEditor;document.querySelector('#selectAll').onclick=()=>{editor.focus();editor.select()};document.querySelector('#undo').onclick=undoRegularTypeEditor;document.querySelector('#toggleGuide').onclick=()=>{const g=document.querySelector('#guide');g.hidden=!g.hidden};
 function showToast(message){toast.textContent=message;toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),1600)}
 function languageName(){return typingLanguage==='en'?'English':typingLanguage==='pwo'?'Pwo Karen':'S’gaw Karen'}
 function languageTag(){return typingLanguage==='en'?'en':typingLanguage==='pwo'?'kjp':'ksw'}
