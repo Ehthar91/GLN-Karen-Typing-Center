@@ -83,12 +83,6 @@ function makeMobileKey([code,normal,shift]){
 function addMobileRow(entries,{modifierRow=false,symbolRow=false}={}){
   const el=document.createElement('div');
   el.className='key-row native-key-row'+(symbolRow?' native-symbol-row':'');
-  if(typingLanguage==='en'){
-    // Share Q–P's ten tracks across the alphabet so A–L sit under Q–O
-    // and Z–M follow Shift. Only symbol rows stretch to their key count.
-    const columns=mobileSymbolLayer ? entries.length+(modifierRow?2:0) : 10;
-    el.style.gridTemplateColumns=`repeat(${columns}, minmax(0, 1fr))`;
-  }
   if(modifierRow){
     const shift=makePhoneControl('Shift','⇧',()=>setShift(!shifted));
     shift.classList.add('native-shift');
@@ -100,9 +94,21 @@ function addMobileRow(entries,{modifierRow=false,symbolRow=false}={}){
   if(modifierRow){
     const back=makePhoneControl('Backspace','⌫',()=>insert('Backspace'));
     back.classList.add('native-backspace');
-    if(typingLanguage==='en'&&!mobileSymbolLayer)back.style.gridColumn='span 2';
     back.setAttribute('aria-label','Backspace');
     el.appendChild(back);
+  }
+  if(typingLanguage==='en'){
+    if(mobileSymbolLayer){
+      el.style.gridTemplateColumns=`repeat(${el.childElementCount}, minmax(0, 1fr))`;
+    }else{
+      // Twenty half-key tracks keep all ten Q–P keys and the shorter rows
+      // at one letter width. A–L and Z–M are centered between the edges.
+      el.style.gridTemplateColumns='repeat(20, minmax(0, 1fr))';
+      for(const key of el.children){
+        key.style.gridColumn=key.classList.contains('phone-control')?'span 3':'span 2';
+      }
+      if(!modifierRow && entries.length===9)el.firstElementChild.style.gridColumn='2 / span 2';
+    }
   }
   keyboard.appendChild(el);
 }
