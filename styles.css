@@ -163,3 +163,57 @@ body.theme-rgb #typeView .type-focus-button:hover { background: #18466e; }
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+
+/* GLN narrow-desktop keyboard recovery — 2026-12-28
+   Chrome split windows are not phones. Keep desktop keys usable and scrollable
+   rather than clipping the rightmost keys. Scoped to regular Type page only. */
+@media screen and (min-width: 721px) and (max-width: 1199px) {
+  #typeView.workspace { width: 100%; max-width: 100%; min-width: 0; }
+  #typeView .keyboard-card { min-width: 0; }
+  body.desktop-keyboard-ui #typeView #keyboard.real-keyboard {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+  body.desktop-keyboard-ui #typeView #keyboard.real-keyboard .key-row {
+    width: max-content;
+    min-width: 100%;
+    justify-content: flex-start;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  body.desktop-keyboard-ui #typeView #keyboard.real-keyboard .key:not(.modifier):not(.space) {
+    flex: 0 0 46px;
+    min-width: 46px;
+    max-width: none;
+  }
+  body.desktop-keyboard-ui #typeView #keyboard.real-keyboard .keyboard-row-bottom {
+    padding-left: 0;
+    padding-right: 0;
+  }
+  body.desktop-keyboard-ui #typeView #keyboard.real-keyboard .key.space {
+    flex: 0 0 300px;
+    width: 300px;
+    max-width: none;
+  }
+}
+/* Even a narrower desktop or Chromebook split-screen retains desktop
+   key mapping. Avoid the non-scrollable mobile CSS overriding that behavior. */
+@media screen and (max-width: 720px) {
+  body.desktop-keyboard-ui #typeView #keyboard.real-keyboard {
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  body.desktop-keyboard-ui #typeView #keyboard.real-keyboard .key-row {
+    width: max-content;
+    min-width: 800px;
+    justify-content: flex-start;
+  }
+}
