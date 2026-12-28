@@ -51,17 +51,26 @@ function renderUnifiedDesktopKeyboard(box,{language=typingLanguage,shifted=false
   [['Alt','Alt'],['Ctrl','Ctrl']].forEach(([label,display])=>bottom.appendChild(unifiedDesktopControl(label,display,()=>{},'system-key')));
   box.appendChild(bottom)
 }
-// Use the selected layout's entries for both the label and tap action.
-// Both Karen keyboards keep the full A row directly under the Q row.
-// English retains its existing compact arrangement.
+// Mobile layouts reuse the same physical key mappings as the desktop keyboard.
+// English uses familiar QWERTY rows (Q–P, A–L, Z–M), with punctuation
+// reachable through 123 instead of being placed ahead of the A row.
+// S'gaw and Pwo keep their existing mobile rows and key positions.
 function mobileKeyRows(layout){
   const [numbers,top,home,lower]=layout;
-  const english=layout===englishRows;
-  const second=english ? [...top.slice(11),...home.slice(0,9)] : home;
-  const extras=english ? home.slice(9) : top.slice(11);
+  if(layout===englishRows){
+    // Keep digits together. Backquote and its shifted tilde move to row two.
+    return {
+      letters:[top.slice(0,10),home.slice(0,9),lower.slice(0,7)],
+      symbols:[
+        numbers.slice(1,11),
+        [...numbers.slice(11),...top.slice(10),numbers[0]],
+        [...home.slice(9),...lower.slice(7)]
+      ]
+    };
+  }
   return {
-    letters:[top.slice(0,11),second,lower.slice(0,9)],
-    symbols:[numbers.slice(0,11),[...numbers.slice(11),...extras,...lower.slice(9)]]
+    letters:[top.slice(0,11),home,lower.slice(0,9)],
+    symbols:[numbers.slice(0,11),[...numbers.slice(11),...top.slice(11),...lower.slice(9)]]
   };
 }
 function makeMobileKey([code,normal,shift]){
@@ -74,6 +83,12 @@ function makeMobileKey([code,normal,shift]){
 function addMobileRow(entries,{modifierRow=false,symbolRow=false}={}){
   const el=document.createElement('div');
   el.className='key-row native-key-row'+(symbolRow?' native-symbol-row':'');
+  if(typingLanguage==='en'){
+    // Share Q–P's ten tracks across the alphabet so A–L sit under Q–O
+    // and Z–M follow Shift. Only symbol rows stretch to their key count.
+    const columns=mobileSymbolLayer ? entries.length+(modifierRow?2:0) : 10;
+    el.style.gridTemplateColumns=`repeat(${columns}, minmax(0, 1fr))`;
+  }
   if(modifierRow){
     const shift=makePhoneControl('Shift','⇧',()=>setShift(!shifted));
     shift.classList.add('native-shift');
@@ -85,6 +100,7 @@ function addMobileRow(entries,{modifierRow=false,symbolRow=false}={}){
   if(modifierRow){
     const back=makePhoneControl('Backspace','⌫',()=>insert('Backspace'));
     back.classList.add('native-backspace');
+    if(typingLanguage==='en'&&!mobileSymbolLayer)back.style.gridColumn='span 2';
     back.setAttribute('aria-label','Backspace');
     el.appendChild(back);
   }
@@ -104,7 +120,14 @@ function render(){
   const {letters,symbols}=mobileKeyRows(layout);
   if(mobileSymbolLayer){
     addMobileRow(symbols[0]);
-    addMobileRow(symbols[1],{modifierRow:true,symbolRow:true});
+    if(typingLanguage==='en'){
+      // All English punctuation lives on 123, with a working Shift/Backspace
+      // row. No symbols or letter shortcuts are dropped.
+      addMobileRow(symbols[1],{symbolRow:true});
+      addMobileRow(symbols[2],{modifierRow:true,symbolRow:true});
+    }else{
+      addMobileRow(symbols[1],{modifierRow:true,symbolRow:true});
+    }
   }else{
     addMobileRow(letters[0]);
     addMobileRow(letters[1]);
