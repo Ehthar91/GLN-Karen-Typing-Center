@@ -51,28 +51,27 @@ function renderUnifiedDesktopKeyboard(box,{language=typingLanguage,shifted=false
   [['Alt','Alt'],['Ctrl','Ctrl']].forEach(([label,display])=>bottom.appendChild(unifiedDesktopControl(label,display,()=>{},'system-key')));
   box.appendChild(bottom)
 }
-// Compact iOS-inspired phone layout. Every physical S'gaw/Pwo/English key remains
-// available: letters on the first layer, digits and extra punctuation under 123.
-// This never changes the Unicode mapping or the desktop/Type Studio keyboard.
-const mobileLetterKeyCodes=[
-  ['q','w','e','r','t','y','u','i','o','p','['],
-  [']','\\','a','s','d','f','g','h','j','k','l'],
-  ['z','x','c','v','b','n','m',',','.']
-];
-const mobileSymbolKeyCodes=[
-  ['`','1','2','3','4','5','6','7','8','9','0'],
-  ['-','=',';',"'",'/']
-];
-function mobileKeyFromCode(code,byCode){
-  const mapping=byCode.get(code);
-  if(!mapping)return null;
-  const value=shifted?mapping[2]:mapping[1];
+// Use the selected layout's entries for both the label and tap action.
+// Both Karen keyboards keep the full A row directly under the Q row.
+// English retains its existing compact arrangement.
+function mobileKeyRows(layout){
+  const [numbers,top,home,lower]=layout;
+  const english=layout===englishRows;
+  const second=english ? [...top.slice(11),...home.slice(0,9)] : home;
+  const extras=english ? home.slice(9) : top.slice(11);
+  return {
+    letters:[top.slice(0,11),second,lower.slice(0,9)],
+    symbols:[numbers.slice(0,11),[...numbers.slice(11),...extras,...lower.slice(9)]]
+  };
+}
+function makeMobileKey([code,normal,shift]){
+  const value=shifted?shift:normal;
   const button=makeKey(code,value);
   button.setAttribute('aria-label',value+' (keyboard '+code+')');
   button.title=code;
   return button;
 }
-function addMobileRow(codes,byCode,{modifierRow=false,symbolRow=false}={}){
+function addMobileRow(entries,{modifierRow=false,symbolRow=false}={}){
   const el=document.createElement('div');
   el.className='key-row native-key-row'+(symbolRow?' native-symbol-row':'');
   if(modifierRow){
@@ -82,7 +81,7 @@ function addMobileRow(codes,byCode,{modifierRow=false,symbolRow=false}={}){
     shift.setAttribute('aria-pressed',String(shifted));
     el.appendChild(shift);
   }
-  codes.forEach(code=>{const button=mobileKeyFromCode(code,byCode);if(button)el.appendChild(button)});
+  entries.forEach(entry=>el.appendChild(makeMobileKey(entry)));
   if(modifierRow){
     const back=makePhoneControl('Backspace','⌫',()=>insert('Backspace'));
     back.classList.add('native-backspace');
@@ -102,14 +101,14 @@ function render(){
   keyboard.classList.remove('real-keyboard');
   keyboard.classList.add('native-phone');
   keyboard.dataset.mobileLayer=mobileSymbolLayer?'symbols':'letters';
-  const byCode=new Map(layout.flat().map(entry=>[entry[0],entry]));
+  const {letters,symbols}=mobileKeyRows(layout);
   if(mobileSymbolLayer){
-    addMobileRow(mobileSymbolKeyCodes[0],byCode);
-    addMobileRow(mobileSymbolKeyCodes[1],byCode,{modifierRow:true,symbolRow:true});
+    addMobileRow(symbols[0]);
+    addMobileRow(symbols[1],{modifierRow:true,symbolRow:true});
   }else{
-    addMobileRow(mobileLetterKeyCodes[0],byCode);
-    addMobileRow(mobileLetterKeyCodes[1],byCode);
-    addMobileRow(mobileLetterKeyCodes[2],byCode,{modifierRow:true});
+    addMobileRow(letters[0]);
+    addMobileRow(letters[1]);
+    addMobileRow(letters[2],{modifierRow:true});
   }
   const bottom=document.createElement('div');
   bottom.className='key-row native-phone-bottom phone-bottom-row';
