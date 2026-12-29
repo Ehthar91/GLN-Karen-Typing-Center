@@ -754,9 +754,19 @@ function showTugLobby(data){
   cq('#tugLobbyHint').textContent=host?'Share the room code. Start when both teams are ready.':tugTeam==='unassigned'?'Your avatar is ready. The host will place you on a team.':'Your avatar is ready. Wait for the host to start.';
   renderTugLobbyPlayers(data.players||[]);
 }
+// Count the room roster, including unassigned players and late practice joins.
+function updateTugJoined(selector,players){
+  const node=cq(selector),label=`${players.length} joined`;
+  if(node.textContent!==label)node.textContent=label;
+}
 function renderTugLobbyPlayers(players){
   const box=cq('#tugLobbyTeams');box.innerHTML='';
-  cq('#tugPlayerCount').textContent=`Joined: ${players.length} ${players.length===1?'player':'players'}`;
+  updateTugJoined('#tugPlayerCount',players);
+  const a=players.filter(p=>p.team==='red').length;
+  const b=players.filter(p=>p.team==='blue').length;
+  const waiting=players.length-a-b;
+  const breakdown=`Team A ${a} · Team B ${b}`+(waiting?` · ${waiting} waiting`:'');
+  if(cq('#tugTeamCounts').textContent!==breakdown)cq('#tugTeamCounts').textContent=breakdown;
   const groups=[['red','Team A'],['blue','Team B']];
   if(players.some(p=>p.team==='unassigned'))groups.push(['unassigned','Waiting for host']);
   groups.forEach(([team,title])=>{
@@ -969,11 +979,14 @@ function renderTugTeacherArena(players){
 }
 function renderTugTeacherLive(room,players){
   cq('#tugClassSetup').hidden=true;cq('#tugLobby').hidden=true;customLive.hidden=true;customResults.hidden=true;cq('#tugTeacherLive').hidden=false;cq('#tugTeacherResults').hidden=true;cq('#endTugRoom').hidden=false;cq('#tugPauseRoom').hidden=false;cq('#tugPauseRoom').textContent=room.status==='paused'?'▶ Resume':'⏸ Pause';cq('#tugLiveCode').textContent=tugCode;
-  const status=cq('#tugTeacherStatus');if(status)status.textContent=`${room.status==='paused'?'Paused':'Live'} · ${tugMode(room)==='classic'?'Classic':tugMode(room)==='accuracy'?'Accuracy':'Balanced'} Tug · ${players.length} players · ${players.filter(p=>p.lateJoin).length} practice-only late joins`;
+  updateTugJoined('#tugLiveCount',players);
+  const status=cq('#tugTeacherStatus');if(status)status.textContent=`${room.status==='paused'?'Paused':'Live'} · ${tugMode(room)==='classic'?'Classic':tugMode(room)==='accuracy'?'Accuracy':'Balanced'} Tug · ${players.filter(p=>p.lateJoin).length} practice-only late joins`;
   renderTugTeacherArena(players);renderTugScoreboard(players,room.challengeCount||room.items?.length||0);
 }
 function bestPlayer(players,key,secondary='score'){return players.slice().sort((a,b)=>(Number(b[key])||0)-(Number(a[key])||0)||(Number(b[secondary])||0)-(Number(a[secondary])||0))[0]}
 function renderTugTeacherResults(room,players){
+  updateTugJoined('#tugLiveCount',players);
+  cq('#tugTeacherStatus').textContent='Game finished';
   cq('#tugClassSetup').hidden=true;cq('#tugLobby').hidden=true;customLive.hidden=true;customResults.hidden=true;cq('#tugTeacherLive').hidden=false;cq('#endTugRoom').hidden=true;cq('#tugPauseRoom').hidden=true;cq('#tugTeacherResults').hidden=false;cq('#tugLiveCode').textContent=tugCode;
   renderTugTeacherArena(players);renderTugScoreboard(players,room.challengeCount||room.items?.length||0);
   const stats=tugTeamStats(players),winner=room.winner||tugOutcome(players,true)?.winner||'tie';

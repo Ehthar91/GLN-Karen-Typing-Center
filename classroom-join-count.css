@@ -1,0 +1,38 @@
+/* Rosters stay visible next to the room code and above the live scoreboard. */
+.room-joined {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 8px 14px;
+  border: 1px solid #a7dfce;
+  border-radius: 12px;
+  background: #e1f8f0;
+  color: #075d4a;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  line-height: 1.2;
+}
+.room-joined b {
+  font-size: 1.45rem;
+  font-weight: 850;
+  letter-spacing: -.025em;
+  white-space: nowrap;
+}
+.room-joined small {font-size: .82rem; font-weight: 700}
+.tug-room-code {flex-wrap: wrap; max-width: 760px}
+.quiz-room-code .room-joined {display: flex; margin-top: 16px}
+#quizClassLobby {align-items: start}
+.quiz-join-summary {display: flex; flex-wrap: wrap; align-items: center; gap: 10px}
+.quiz-join-summary .room-joined, .tug-teacher-head .room-joined {padding: 7px 12px; border-radius: 10px}
+.quiz-join-summary .room-joined b, .tug-teacher-head .room-joined b {font-size: 1.08rem}
+body.theme-rgb .room-joined {background: #103c3c; border-color: #227771; color: #97f4d8}
+
+/* Keep the room codes readable beside the totals in both themes. */
+#tugTeacherLive .tug-teacher-head > div:first-child > span {color: #cfebff}
+#tugTeacherLive .tug-teacher-head > div:last-child > span {color: #375678}
+body.theme-rgb #tugTeacherLive .tug-teacher-head > div:last-child > span,
+body.theme-rgb .tug-room-code > span,
+body.theme-rgb .quiz-room-code > span {color: #b6d2ed}
+body.theme-rgb #quizRoomCode, body.theme-rgb #tugLiveCode {color: #f0f7ff}
