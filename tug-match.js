@@ -108,10 +108,13 @@ function tugCheckEnd(){
   if(!tugActionPending&&tugRole==='host'&&tugRoundOutcome(tugRoom))tugHostAction('finish');
 }
 function tugResetPlayers(room,start){
+  // Carry one qualifying percentage into the next round or same-room replay.
+  // A new player has no prior result. No input text or name is copied.
+  if(room.status==='finished')tugRecognition.carry(room);
   for(const p of Object.values(room.players||{})){
     Object.assign(p,{score:0,index:0,correctChars:0,attemptedChars:0,errors:0,wpm:0,accuracy:0,
       finished:false,finishedAt:0,lateJoin:false,roundStartedAt:start});
-    delete p.combo;delete p.timedScore;delete p.timedIndex;delete p.lastInputMs;
+    delete p.awardStats;delete p.combo;delete p.timedScore;delete p.timedIndex;delete p.lastInputMs;
   }
 }
 function tugStartRound(room,now,next){

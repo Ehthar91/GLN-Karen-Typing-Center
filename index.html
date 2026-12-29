@@ -59,6 +59,7 @@
   <link rel="stylesheet" href="tug-dashboard.css?v=20261229-32">
   <link rel="stylesheet" href="tug-powers.css?v=20261229-33">
   <link rel="stylesheet" href="tug-effects.css?v=20261229-34">
+  <link rel="stylesheet" href="tug-awards.css?v=20261229-35">
 </head>
 <body>
   <main class="app-shell">
@@ -294,7 +295,23 @@
             <div class="tug-arena-score blue"><span>TEAM B</span><strong id="tugTeacherBlueScore">0.0</strong><small>avg pulls</small></div>
           </div>
           <div class="tug-v2-status" id="tugTeacherStatus" role="status"></div>
-          <div class="tug-teacher-results" id="tugTeacherResults" hidden><span>🏆</span><h2 id="tugTeacherResultTitle">Tug of War complete!</h2><p id="tugTeacherSummary"></p><div id="tugRoundHistory"></div><p id="tpWinners" hidden></p><div class="tug-awards" id="tugAwards"></div><div class="tug-result-actions"><button class="button ghost" id="tugExportResults" type="button">Download CSV</button><button class="button ghost" id="tugPrintResults" type="button">Print results</button><button class="button primary" id="tugNextRound" type="button" hidden>Start next round</button><button class="button primary" id="tugPlayAgain" type="button">↻ Play again</button><button class="button ghost" id="tugSmartRematch" type="button" hidden>Smart rematch</button><button class="button ghost" id="tugNewRoom" type="button">New word list</button></div></div>
+          <div class="tug-teacher-results" id="tugTeacherResults" hidden><span>🏆</span><h2 id="tugTeacherResultTitle">Tug of War complete!</h2><p id="tugTeacherSummary"></p><div id="tugRoundHistory"></div><div class="tug-result-actions"><button class="button ghost" id="tugExportResults" type="button">Download CSV</button><button class="button ghost" id="tugPrintResults" type="button">Print results</button><button class="button primary" id="tugNextRound" type="button" hidden>Start next round</button><button class="button primary" id="tugPlayAgain" type="button">↻ Play again</button><button class="button ghost" id="tugSmartRematch" type="button" hidden>Smart rematch</button><button class="button ghost" id="tugNewRoom" type="button">New word list</button></div>
+            <section id="taPanel" aria-label="Round recognition">
+              <div class="ta-heading"><h3 id="taTitle">Round awards</h3><span id="taCount"></span></div>
+              <p id="taEmpty" hidden></p>
+              <div id="tugAwards"></div>
+              <details id="taRules"><summary>How awards are earned</summary><ul id="taRuleList"></ul></details>
+              <button id="taToggle" type="button" aria-expanded="false" aria-controls="taReport">Show student report</button>
+              <div id="taReport" hidden>
+                <div class="ta-scroll" tabindex="0" role="region" aria-label="Round performance by student">
+                  <table><caption id="taCaption">Student report</caption>
+                  <thead><tr><th>Student</th><th>Team</th><th>Pulls</th><th>Prompts</th><th>Perfect</th><th>Best streak</th><th>WPM</th><th>Accuracy</th><th>Change</th><th>Awards</th></tr></thead>
+                  <tbody id="taRows"></tbody></table>
+                </div>
+                <p>Change shows accuracy in percentage points since the previous round in this room. A dash means there isn’t enough data.</p>
+              </div>
+            </section>
+          </div>
           <div class="tug-scoreboard" id="tugScoreboard"></div>
         </div>
         <div class="custom-game-live" id="customGameLive" hidden>
@@ -344,7 +361,7 @@
             </div>
           </div>
         </dialog>
-        <div class="custom-game-results" id="customGameResults" hidden><span id="customResultIcon">🏆</span><h2 id="customResultTitle">Adventure complete!</h2><p id="customResultSummary"></p><div id="customResultActions"><button class="button primary" id="customPlayAgain" type="button">Play again</button><button class="button ghost" id="customNewList" type="button">Change list</button></div></div>
+        <div class="custom-game-results" id="customGameResults" hidden><span id="customResultIcon">🏆</span><h2 id="customResultTitle">Adventure complete!</h2><p id="customResultSummary"></p><section id="taPersonal" aria-label="Your round report" hidden></section><div id="customResultActions"><button class="button primary" id="customPlayAgain" type="button">Play again</button><button class="button ghost" id="customNewList" type="button">Change list</button></div></div>
       </section>
       <section class="race-stage" id="raceStage" hidden aria-live="polite">
         <div class="race-top"><button class="back-games" id="backRace" type="button">← All games</button><strong>Classroom Car Race</strong><span id="raceConnection">Online</span></div>
@@ -1267,12 +1284,13 @@ Taylor</textarea><small>Enter one student per line.</small></label>
   <script src="practice.js?v=20261023-type-tab-return-fix-1"></script>
   <script src="games.js?v=20260915-unified-keyboard-1"></script>
   <script src="game-language-auto.js?v=20261025-race-empty-screen-fix-1"></script>
-  <script src="tug-match.js?v=20261229-34"></script>
+  <script src="tug-awards.js?v=20261229-35"></script>
+  <script src="tug-match.js?v=20261229-35"></script>
   <script src="tug-balance.js?v=20261229-31"></script>
   <script src="tug-dashboard.js?v=20261229-32"></script>
-  <script src="tug-powers.js?v=20261229-33"></script>
+  <script src="tug-powers.js?v=20261229-35"></script>
   <script src="tug-effects.js?v=20261229-34"></script>
-  <script src="custom-games.js?v=20261229-34"></script>
+  <script src="custom-games.js?v=20261229-35"></script>
   <script src="race.js?v=20261027-v5-2-3-results"></script>
   <script src="bus-call.js?v=20260917-lineup-toggle-1"></script>
   <script src="race-features.js?v=20261027-v5-2-3-results"></script>

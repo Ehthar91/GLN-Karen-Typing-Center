@@ -1,0 +1,130 @@
+/* GLN Tug V3.5 • round recognition */
+#taPanel,#taPersonal{
+ color:var(--td-ink);text-align:left;font-variant-numeric:tabular-nums;
+ container-type:inline-size;min-width:0
+}
+#taPanel{margin:18px 0 0;padding-top:16px;border-top:1px solid var(--td-line)}
+#taPersonal{max-width:780px;margin:22px auto 0}
+#customGameStage #taPersonal[hidden],#taPanel [hidden]{display:none!important}
+#taPanel .ta-heading{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+#customGameStage :is(#taPanel,#taPersonal) h3{
+ font-size:1.04rem;line-height:1.3;letter-spacing:-.015em;font-weight:800;
+ color:var(--td-ink);margin:0
+}
+#taCount{font-size:.84rem;font-weight:700;color:var(--td-sub)}
+#tugAwards,#taPersonal .ta-grid{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));
+ gap:10px;align-items:stretch
+}
+#taPersonal .ta-grid{margin-top:12px}
+#taPersonal .ta-badge,#taPanel .ta-badge{
+ --ta-color:var(--td-blue);background:var(--td-panel);color:var(--td-ink);
+ padding:14px 15px;border:1px solid var(--td-line);border-radius:14px;
+ box-shadow:0 2px 6px #15366506;min-width:0;break-inside:avoid;
+}
+#customGameStage .ta-badge:is(.ta-perfect,.ta-steady,.ta-gain){--ta-color:var(--td-green)}
+#customGameStage .ta-badge:is(.ta-red,.ta-recover){--ta-color:var(--td-red)}
+#customGameStage .ta-badge:is(.ta-streak,.ta-pull){--ta-color:var(--td-orange)}
+#customGameStage .ta-label{display:flex;align-items:center;gap:9px}
+#customGameStage .ta-label h4{color:var(--td-ink);font-weight:750;font-size:.86rem;line-height:1.24;letter-spacing:0;margin:0;text-transform:none}
+.ta-label svg{
+ flex:none;box-sizing:content-box;width:19px;height:19px;stroke:currentColor;fill:none;
+ stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;color:var(--ta-color);
+ padding:6px;background:var(--td-bg);background:color-mix(in srgb,currentColor 10%,transparent);border-radius:10px
+}
+#customGameStage .ta-badge .ta-value{
+ display:block;color:var(--ta-color);font-size:1.32rem;font-weight:800;
+ letter-spacing:-.025em;line-height:1.25;margin:11px 0 7px
+}
+#customGameStage .ta-badge .ta-names,#customGameStage #tpWinners.ta-names{
+ display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin:0;
+ color:var(--td-ink);font-size:.83rem;font-weight:650
+}
+.ta-name{display:inline-flex;align-items:center;gap:6px;max-width:100%;overflow-wrap:anywhere;line-height:1.4;padding:2px 0}
+.ta-name:not(:last-child){margin-right:5px}
+.ta-name small{font-size:.64rem;border-radius:4px;padding:1px 5px;background:var(--td-bg);font-weight:800;color:var(--td-blue)}
+.ta-name.ta-red small{color:var(--td-red)}
+#taPersonal .ta-badge>small{color:var(--td-sub);font-size:.8rem;line-height:1.4;display:block}
+#taPanel details{width:100%;min-width:0}
+#taPanel summary{color:var(--td-blue);padding:6px 0;font-weight:700;cursor:pointer;line-height:1.4}
+#taRules{font-size:.85rem;margin:10px 0 4px}
+#taRules ul{color:var(--td-sub);line-height:1.55;padding-left:22px;margin:0 0 10px}
+#taRules li{padding:3px 0}
+#taRules b{color:var(--td-ink);margin-right:6px}
+#taToggle{
+ background:var(--td-panel);border:1px solid var(--td-line);border-radius:9px;
+ font:inherit;font-weight:700;font-size:.88rem;min-height:40px;padding:8px 14px;
+ color:var(--td-blue);cursor:pointer
+}
+#taToggle:hover,#taToggle[aria-expanded=true]{border-color:currentColor}
+#taPanel :focus-visible{outline:3px solid #399ef4;outline-offset:2px}
+#taReport{margin-top:14px}
+.ta-scroll{overflow:auto;max-height:58vh;background:var(--td-panel);border:1px solid var(--td-line);border-radius:10px}
+#taReport table{width:100%;text-align:right;font-size:.79rem;line-height:1.4;white-space:nowrap;border-collapse:separate;border-spacing:0;color:var(--td-ink)}
+#taCaption{text-align:left;padding:10px 12px;font-weight:800;font-size:.94rem}
+#taReport :is(td,th){border:0;border-top:1px solid var(--td-line);padding:9px 10px}
+#taReport thead th{background:var(--td-bg);color:var(--td-sub);position:sticky;top:0;z-index:2}
+#taReport tbody th{background:var(--td-panel);position:sticky;left:0;z-index:1}
+#taReport thead th:first-child{left:0;z-index:3}
+#taReport tr>:is(:first-child,:last-child){text-align:left;overflow-wrap:anywhere;white-space:normal;min-width:98px;max-width:155px}
+#taReport tr>:last-child{min-width:160px;max-width:310px}
+#taPanel #taReport p,#taEmpty{font-size:.84rem;line-height:1.5;color:var(--td-sub);margin:9px 0}
+#customGameStage .ta-up{color:var(--td-green);font-weight:700}
+#taPersonal .ta-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 18px}
+#taPersonal .ta-stats>div{border:1px solid var(--td-line);background:var(--td-bg);text-align:center;padding:11px 6px;border-radius:12px}
+#taPersonal .ta-stats b,#taPersonal .ta-stats span{display:block;color:var(--td-ink);font-size:1.3rem;line-height:1.4}
+#taPersonal .ta-stats span{font-size:.8rem;color:var(--td-sub);font-weight:650}
+#taPersonal p{font-size:.88rem;line-height:1.5;margin:0 0 14px}
+#taPersonal .ta-tip{color:var(--td-ink);font-weight:650}
+#customGameStage #customGameResults:has(#taPersonal:not([hidden])){padding:28px clamp(14px,3vw,32px)}
+#customGameStage #customGameResults:has(#taPersonal:not([hidden]))>#customResultSummary{max-width:730px;margin:10px auto;line-height:1.6}
+#customGameStage #tugTeacherResults .tug-result-actions{margin-top:14px;flex-wrap:wrap}
+@container(max-width:440px){
+ #taPersonal .ta-stats{grid-template-columns:repeat(2,1fr)}
+ #taPanel .ta-badge,#taPersonal .ta-badge{padding:11px 13px}
+ #customGameStage .ta-badge .ta-value{font-size:1.08rem;margin:6px 0}
+}
+#customGameStage #customResultActions[hidden]{display:none!important}
+body:has(#gamesView:not([hidden]) #customGameStage:not([hidden]) :is(#tugTeacherLive:not([hidden]) #tugTeacherResults:not([hidden]),#customGameResults:not([hidden]) #taPersonal:not([hidden]))) #creatorCredit{display:none!important}
+.ta-print-count{display:none}
+/* The conference roster hides all content in print by default. Scope this
+   override to a visible Tug teacher result, leaving all other views alone. */
+@media print{
+ body:has(#gamesView:not([hidden]) #customGameStage:not([hidden]) #tugTeacherLive:not([hidden]) #tugTeacherResults:not([hidden])){
+  background:white!important;
+ }
+ body:has(#gamesView:not([hidden]) #customGameStage:not([hidden]) #tugTeacherLive:not([hidden]) #tugTeacherResults:not([hidden])) :is(
+   .app-shell,#gamesView,#customGameStage,#tugTeacherLive,#tugTeacherResults,#taPanel,#taReport,.ta-scroll
+ ){
+  visibility:visible!important;display:block!important;position:static!important;
+  height:auto!important;min-height:0!important;max-height:none!important;
+  width:100%!important;max-width:none!important;margin:0!important;padding:0!important;
+  overflow:visible!important;container-type:normal;box-sizing:border-box;
+  background:white!important;box-shadow:none!important;border:none!important;
+  --td-panel:white;--td-ink:black;--td-sub:#333;--td-line:#aaa;--td-bg:#eee
+ }
+ body:has(#gamesView:not([hidden]) #customGameStage:not([hidden]) #tugTeacherLive:not([hidden]) #tugTeacherResults:not([hidden])) :is(
+   .app-shell > :not(#gamesView),#gamesView > :not(#customGameStage),
+   #customGameStage > :not(#tugTeacherLive),#tugTeacherLive > :not(#tugTeacherResults),
+   #tugTeacherResults > span,#tugTeacherResults .tug-result-actions,
+   #taRules,#taToggle,#tugAwards:has(.ta-more) .ta-names
+ ){display:none!important}
+ #tugTeacherResults *{visibility:visible!important;color:#17233a!important;text-shadow:none!important}
+ #tugTeacherResults #tugTeacherResultTitle{font-size:15pt;margin:0 0 5px}
+ #tugTeacherResults #tugTeacherSummary{font-size:10pt;margin:5px 0}
+ #taPanel .ta-heading{margin:8px 0}
+ #taPanel #tugAwards{display:block;columns:3;column-gap:6px}
+ #taPanel #tugAwards:has(.ta-more) .ta-print-count{display:block;font-size:8pt}
+ #taPanel #tugAwards:has(.ta-more) .ta-badge{display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px}
+ #taPanel #tugAwards:has(.ta-more) .ta-label{grid-column:1/-1}
+ #taReport tr>:last-child{padding-left:7px}
+ #taPanel .ta-badge{padding:6px;margin:0 0 6px}
+ #taPanel .ta-label svg{width:14px;height:14px;padding:2px}
+ #taPanel .ta-label h4,#taPanel .ta-name{font-size:8pt}
+ #taPanel .ta-badge .ta-value{font-size:10pt;margin:3px 0;color:black}
+ #taReport table{font-size:7.5pt;table-layout:auto;white-space:normal}
+ #taReport :is(td,th){position:static!important;padding:4px 2px}
+ #taReport tr>:is(:first-child,:last-child){min-width:0;max-width:118px}
+ #taReport tr{break-inside:avoid}
+ #taReport thead{display:table-header-group}
+}

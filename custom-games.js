@@ -426,7 +426,7 @@ cq('#tugChooseRed').onclick=()=>{if(!cq('#tugChooseRed').disabled){tugSelectedTe
 cq('#tugChooseBlue').onclick=()=>{if(!cq('#tugChooseBlue').disabled){tugSelectedTeam='blue';renderTugTeamChoice()}};
 
 function closeTugRoom(forget=true){
-  tugBalance.close(forget);tugPowers.clear();tugEffects.close();
+  tugBalance.close(forget);tugPowers.clear();tugEffects.close();tugRecognition.clear();
   cq('#tugStudentBar').hidden=true;cq('#tugHostBar').hidden=true;
   if(tugUnsubscribe){tugUnsubscribe();tugUnsubscribe=null}
   tugDashboardUI.close();
@@ -605,6 +605,7 @@ function syncTugPlayer(finished=false){
     progress.timedIndex=customIndex;progress.timedScore=customScore;
     progress.index=Math.min(50,customIndex);
   }
+  progress.awardStats=tugRecognition.snapshot(tugPromptErrors);
   if(tugRoom.powers)progress.combo=tugPowers.snapshot(customScore,tugPromptErrors);
   // A stale Chromebook write must never overwrite Race Again or a newer word.
   return fb.runTransaction(tugPlayerRef(tugCode,tugPlayerId),prior=>{
@@ -628,6 +629,7 @@ function acceptCustomInput(value){
         const promptWpm=(textUnits(tugPromptAtIndex())/5)/(elapsed/60);
         const bonus=promptWpm>=speedBonusWpm()&&tugPromptErrors===0?1:0;
         const earned=tugMode()==='accuracy'?(tugPromptErrors===0?2:1):(1+bonus);
+        tugRecognition.complete(tugPromptErrors===0,tugErrors);
         const gain=tugPowers.complete(earned,tugPromptErrors===0);
         customScore+=gain;
         tugEffects.pull(gain,earned);
@@ -646,6 +648,7 @@ function acceptCustomInput(value){
     if(customMode==='tug'){
       tugAttemptedChars+=units;tugErrors++;tugPromptErrors++;
       const penalty=tugMode()==='classic'?0:Math.min(customScore,tugPenalty());
+      tugRecognition.miss();
       const loss=tugPowers.miss(penalty);
       customScore-=loss;
       if(penalty&&!loss)tugEffects.shield();
@@ -658,8 +661,9 @@ function acceptCustomInput(value){
 function finishCustomGame(){
   customLive.hidden=true;customResults.hidden=false;
   if(tugRole==='player'&&customMode==='tug'){
+    cq('#taPersonal').hidden=true;
     syncTugPlayer(true);cq('#customResultIcon').textContent='🪢';cq('#customResultTitle').textContent='Your pulling is complete!';
-    cq('#customResultSummary').textContent=`You contributed ${customScore} pull point${customScore===1?'':'s'}. Waiting for the rest of the class.`;
+    cq('#customResultSummary').textContent=`${tugRoom?.players?.[tugPlayerId]?.lateJoin?'Practice only · You earned':'You contributed'} ${customScore} pull point${customScore===1?'':'s'}. Waiting for the rest of the class.`;
     cq('#customResultActions').hidden=true;return;
   }
   const win=customLives>0;cq('#customResultIcon').textContent=win?'🏆':'🎯';
@@ -916,7 +920,7 @@ function beginTugPlayer(room){
   customIndex=Math.max(0,Math.min(tugIsTimed(room)?Number.MAX_SAFE_INTEGER:customItems.length,Number(me.index)||0));
   customScore=Number(me.score)||0;customValue='';customLanguage=normalizeTugLanguage(room.language);customDifficultyMode=normalizeTugDifficulty(room.difficulty);customKeyboardShifted=false;
   tugTeam=me.team;tugCorrectChars=Number(me.correctChars)||0;tugAttemptedChars=Number(me.attemptedChars)||0;tugErrors=Number(me.errors)||0;tugGameStartedAt=room.startedAt||tugNow();
-  tugPowers.begin(room,me);
+  tugPowers.begin(room,me);tugRecognition.begin(me);
   const local=tugGetRecovery();
   const recovered=local?.code===tugCode&&local?.uid===tugPlayerId&&Number(local.round)===Number(room.startedAt)&&Number(local.index)===customIndex?local:null;
   if(recovered){customValue=String(recovered.value||'');tugCorrectChars=Math.max(tugCorrectChars,Number(recovered.correct)||0);tugAttemptedChars=Math.max(tugAttemptedChars,Number(recovered.attempted)||0);tugErrors=Math.max(tugErrors,Number(recovered.errors)||0);tugPromptErrors=Number(recovered.promptErrors)||0}
@@ -927,7 +931,7 @@ function beginTugPlayer(room){
   updateTugPlayerArena(room,Object.values(room.players||{}));nextCustomChallenge();
   if(!customLive.hidden){
     // A first-key mistake must survive a refresh even with an empty input.
-    tugPromptErrors=Math.max(Number(recovered?.promptErrors)||0,Number(me.combo?.misses)||0);
+    tugPromptErrors=Math.max(Number(recovered?.promptErrors)||0,Number(me.combo?.misses)||0,Number(me.awardStats?.misses)||0);
     if(recovered?.value){
       customValue=String(recovered.value).slice(0,tugPromptAtIndex()?.length||0);
       cq('#customTyped').textContent=customValue;renderCustomTarget();renderCustomKeyboard();
@@ -974,26 +978,13 @@ function tugProgressText(player,total){
 // A player who has not typed anything has NO measured accuracy. Older rooms
 // may still contain accuracy:100 from their initial state, so check attempts.
 function tugDisplayedAccuracy(player){
-  return Number(player?.attemptedChars)>0?`${Math.max(0,Math.min(100,Number(player.accuracy)||0)).toFixed(0)}%`:'—';
+  return Number(player?.attemptedChars)>0?`${Number(Math.max(0,Math.min(100,Number(player.accuracy)||0)).toFixed(1))}%`:'—';
 }
 // Accuracy honors work completed: three fully finished prompts in normal rounds.
 // For a teacher-created 1- or 2-prompt round, finishing that shorter set qualifies.
 function tugAccuracyMinPrompts(room){
   const count=Number(room?.challengeCount)||room?.items?.length||3;
   return Math.max(1,Math.min(3,count));
-}
-function tugAccuracyWinner(players,room){
-  const minimum=tugAccuracyMinPrompts(room);
-  return players.filter(player=>
-    (Number(player.index)||0)>=minimum&&
-    Number(player.attemptedChars)>0&&Number(player.correctChars)>0
-  ).sort((a,b)=>
-    (Number(b.accuracy)||0)-(Number(a.accuracy)||0)||
-    (Number(b.index)||0)-(Number(a.index)||0)||
-    (Number(b.correctChars)||0)-(Number(a.correctChars)||0)||
-    (Number(b.wpm)||0)-(Number(a.wpm)||0)||
-    String(a.name||'').localeCompare(String(b.name||''))
-  )[0]||null;
 }
 function updateTugPlayerCard(card,player,total){
   card.classList.toggle('finished',!!player.finished);
@@ -1060,7 +1051,6 @@ function renderTugTeacherLive(room,players){
   const status=cq('#tugTeacherStatus');if(status)status.textContent=`${room.status==='paused'?'Paused':'Live'} · ${tugMode(room)==='classic'?'Classic':tugMode(room)==='accuracy'?'Accuracy':'Balanced'} Tug · ${players.filter(p=>p.lateJoin).length} practice-only late joins`;
   renderTugTeacherArena(players);renderTugScoreboard(players,room.challengeCount||room.items?.length||0);
 }
-function bestPlayer(players,key,secondary='score'){return players.slice().sort((a,b)=>(Number(b[key])||0)-(Number(a[key])||0)||(Number(b[secondary])||0)-(Number(a[secondary])||0))[0]}
 function renderTugTeacherResults(room,players){
   updateTugJoined('#tugLiveCount',players);
   tugShowRoundResult(room);
@@ -1070,38 +1060,35 @@ function renderTugTeacherResults(room,players){
   tugCelebrateArena(cq('#tugTeacherArena'),room,winner);
   cq('#tugTeacherResultTitle').textContent=tugResultTitle(room,winner);
   cq('#tugTeacherSummary').textContent=`Team A: ${stats.red.avg.toFixed(1)} average pulls · Team B: ${stats.blue.avg.toFixed(1)} average pulls.`;
-  const awards=cq('#tugAwards');awards.innerHTML='';
-  const qualifying=players.filter(p=>!p.lateJoin&&(!room.scoredRoster||room.scoredRoster.includes(p.id)));
-  tugPowers.winners(room,qualifying);
-  const topSpeed=bestPlayer(qualifying.filter(p=>Number(p.index)>0&&Number(p.attemptedChars)>0&&Number(p.wpm)>0),'wpm');
-  const topAccuracy=tugAccuracyWinner(qualifying,room);
-  const topPull=bestPlayer(qualifying.filter(p=>Number(p.index)>0&&Number(p.score)>0),'score','accuracy');
-  [['⚡','Top Typist',topSpeed,topSpeed?`${Number(topSpeed.wpm).toFixed(1)} WPM`:'Complete a prompt'],['🎯','Highest Accuracy',topAccuracy,topAccuracy?`${Number(topAccuracy.accuracy).toFixed(0)}%`:`Complete ${tugAccuracyMinPrompts(room)} prompt(s) to qualify`],['💪','Most Team Pulls',topPull,topPull?`${topPull.score} pulls`:'Earn a pull to qualify']].forEach(([icon,title,player,value])=>{const card=document.createElement('div');card.innerHTML=`<span>${icon}</span><strong>${title}</strong><b></b><small>${value}</small>`;card.querySelector('b').textContent=player?.name||'No qualifying player';awards.appendChild(card)});
+  tugRecognition.teacher(room);
 }
 function renderTugPlayerFinished(room,players){
   customLive.hidden=true;cq('#tugLobby').hidden=true;cq('#tugTeacherLive').hidden=true;customResults.hidden=false;cq('#customResultActions').hidden=true;
   const me=room.players?.[tugPlayerId],winner=room.winner||tugOutcome(players,true)?.winner||'tie',myTeam=me?.team||tugTeam,score=me?.score??customScore,accuracy=tugDisplayedAccuracy(me);
-  const won=winner===myTeam,tie=winner==='tie';cq('#customResultIcon').textContent=tie?'🤝':won?'🏆':'🪢';
+  const won=winner===myTeam&&tugRecognition.scored(room,me),tie=winner==='tie';cq('#customResultIcon').textContent=tie?'🤝':won?'🏆':'🪢';
   cq('#customResultTitle').textContent=tugResultTitle(room,winner);
-  cq('#customResultSummary').textContent=`You contributed ${score} pull point${score===1?'':'s'}. ${accuracy==='—'?'No typing activity recorded.':`${accuracy} accuracy.`}`;
+  cq('#customResultSummary').textContent=tugRecognition.scored(room,me)?`You contributed ${score} pull point${score===1?'':'s'}. ${accuracy==='—'?'No typing activity recorded.':`${accuracy} accuracy.`}`:
+    `Practice only · ${score} pull${score===1?'':'s'}. Your practice did not affect the team score.`;
   if(tugBestOf(room)>1){
     const series=tugSeries(room);
     cq('#customResultSummary').textContent+=` Team A ${series.red} – ${series.blue} Team B. `+
       (series.over?'Match complete!':'Stay in the room for the next round.');
   }
   if(room.powers)cq('#customResultSummary').textContent+=tugPowers.summary(me?.combo);
-  tugCelebratePlayerResult(customResults,room,winner,myTeam);
+  tugRecognition.student(room,me);
+  tugCelebratePlayerResult(customResults,room,winner,tugRecognition.scored(room,me)?myTeam:'');
 }
 cq('#tugNewRoom').onclick=()=>{closeTugRoom();openCustomGame('tug')};
 cq('#tugBalanceTeams').onclick=()=>tugBalance.even();
 cq('#tugSmartTeams').onclick=cq('#tugSmartRematch').onclick=()=>tugBalance.preview();
 cq('#tugUndoTeams').onclick=()=>tugBalance.undo();
 cq('#tugFullscreen').onclick=()=>{const stage=cq('#customGameStage');if(document.fullscreenElement===stage)document.exitFullscreen?.();else stage.requestFullscreen?.().catch(()=>{})};
-function tugCSVCell(v){const t=String(v??'');return '"'+(/^[=+@-]/.test(t)?"'":'')+t.replaceAll('"','""')+'"'}
+function tugCSVCell(v){if(typeof v==='number'&&Number.isFinite(v))return String(v);const t=String(v??'');return '"'+(/^[=+@-]/.test(t)?"'":'')+t.replaceAll('"','""')+'"'}
 cq('#tugExportResults').onclick=()=>{
   if(tugRole!=='host'||!tugRoom||tugRoom.status!=='finished')return;
   const rows=[['Name','Team','Pull points','Words completed','WPM','Accuracy %','Mistakes','Practice only'],...Object.values(tugRoom.players||{}).map(p=>[p.name,teamLabel(p.team),p.score,p.index,p.wpm,p.accuracy,p.errors,p.lateJoin?'Yes':'No'])];
   if(tugRoom.powers)tugPowers.csv(rows,tugRoom);
+  tugRecognition.csv(rows,tugRoom);
   const blob=new Blob(['\uFEFF'+rows.map(row=>row.map(tugCSVCell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
   const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`tug-${tugCode}-round-${tugRoom.roundNumber||1}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 };

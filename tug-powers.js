@@ -48,7 +48,7 @@ const tugPowers=(()=>{
   }
   function clear(){
     rules=null;state=empty();eventUntil=0;
-    for(const id of ['tpStudent','tpTeacher','tpLobby','tpWinners','tpEvent'])$(id).hidden=true;
+    for(const id of ['tpStudent','tpTeacher','tpLobby','tpEvent'])$(id).hidden=true;
   }
   function begin(room,me){
     rules=room.powers||null;eventUntil=0;
@@ -137,11 +137,6 @@ const tugPowers=(()=>{
     const c=p.combo||empty();
     el.textContent=`Streak ${c.run} · Best ${c.best}`+(c.shield?' 🛡️':'');
   }
-  function winners(room,players){
-    const best=Math.max(0,...players.map(p=>p.combo?.best||0));
-    const names=players.filter(p=>p.combo?.best===best).map(p=>p.name);
-    label('tpWinners',room.powers&&best?`Longest streak · ${best} in a row · ${names.join(', ')}`:'');
-  }
   function summary(c){
     return ` Best streak: ${c?.best||0}. Bonus pulls: ${c?.extra||0}.`+(c?.saved?` Shield saved ${c.saved}.`:'');
   }
@@ -153,5 +148,5 @@ const tugPowers=(()=>{
       rows[i+1].push(c.best,c.extra,c.saved,t?.teamwork&&t.players.includes(p)?1:0);
     });
   }
-  return {settings,lobby,clear,begin,snapshot,complete,miss,tick,student,teacher,card,winners,summary,csv};
+  return {settings,lobby,clear,begin,snapshot,complete,miss,tick,student,teacher,card,summary,csv};
 })();
