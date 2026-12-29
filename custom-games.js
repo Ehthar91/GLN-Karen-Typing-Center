@@ -199,7 +199,7 @@ function tugConsumeScoreBursts(players){
   players.forEach(player=>{
     const score=Number(player?.score)||0;
     const previous=Number(tugLastScores[player.id])||0;
-    if(score>previous)bursts[player.id]=score-previous>=2?'power':'pull';
+    if(score>previous&&Object.hasOwn(tugLastScores,player.id)&&tugRoom.status==='playing')bursts[player.id]=score-previous;
     next[player.id]=score;
   });
   tugLastScores=next;
@@ -334,7 +334,7 @@ function renderTugAvatarFigure(playerOrIndex,options={}){
   if(options.pulse){
     const pop=document.createElement('b');
     pop.className='tug-character-pop';
-    pop.textContent=options.pulse==='power'?'+2 PULL':'PULL!';
+    pop.textContent=options.gain>1?`+${options.gain} PULLS`:'+1 PULL';
     stage.appendChild(pop);
   }
   root.appendChild(stage);
@@ -366,18 +366,23 @@ function updateTugAvatarNode(node,player,options={}){
     node.classList.add(`pulse-${options.pulse}`);
     node.querySelector('.tug-character-pop')?.remove();
     const pop=document.createElement('b');pop.className='tug-character-pop';
-    pop.textContent=options.pulse==='power'?'+2 PULL':'PULL!';
+    pop.textContent=options.gain>1?`+${options.gain} PULLS`:'+1 PULL';
     node.querySelector('.tug-character-stage')?.appendChild(pop);
     clearTimeout(node._tugPulseTimer);
     node._tugPulseTimer=setTimeout(()=>{node.classList.remove('pulse-pull','pulse-power');pop.remove()},1000);
   }
 }
 function updateTugAvatarList(container,players,team,options={}){
+  if(!container.hasAttribute('aria-label')){
+    container.setAttribute('role','group');
+    container.setAttribute('aria-label',teamLabel(team)+' players');
+    container.tabIndex=0;
+  }
   const members=players.filter(p=>p.team===team).sort((a,b)=>(Number(b.score)||0)-(Number(a.score)||0));
   const existing=new Map(Array.from(container.children).filter(el=>el.dataset.playerId).map(el=>[el.dataset.playerId,el]));
   members.forEach((player,index)=>{
     const id=String(player.id||player.name);
-    const config={team,state:tugAvatarPose(player,'pull'),facing:team==='red'?'right':'left',showName:true,caption:`${Number(player.score)||0} pulls`,highlight:!!options.highlight&&player.id===tugPlayerId,pulse:options.pulses?.[player.id]};
+    const config={team,state:tugAvatarPose(player,'pull'),facing:team==='red'?'right':'left',showName:true,caption:`${Number(player.score)||0} pulls`,highlight:!!options.highlight&&player.id===tugPlayerId,gain:options.pulses?.[player.id],pulse:options.pulses?.[player.id]>1?'power':options.pulses?.[player.id]?'pull':null};
     let node=existing.get(id);
     if(!node||node.dataset.avatarIndex!==String(player.avatar)){
       if(node)node.remove();
@@ -421,7 +426,7 @@ cq('#tugChooseRed').onclick=()=>{if(!cq('#tugChooseRed').disabled){tugSelectedTe
 cq('#tugChooseBlue').onclick=()=>{if(!cq('#tugChooseBlue').disabled){tugSelectedTeam='blue';renderTugTeamChoice()}};
 
 function closeTugRoom(forget=true){
-  tugBalance.close(forget);tugPowers.clear();
+  tugBalance.close(forget);tugPowers.clear();tugEffects.close();
   cq('#tugStudentBar').hidden=true;cq('#tugHostBar').hidden=true;
   if(tugUnsubscribe){tugUnsubscribe();tugUnsubscribe=null}
   tugDashboardUI.close();
@@ -623,7 +628,9 @@ function acceptCustomInput(value){
         const promptWpm=(textUnits(tugPromptAtIndex())/5)/(elapsed/60);
         const bonus=promptWpm>=speedBonusWpm()&&tugPromptErrors===0?1:0;
         const earned=tugMode()==='accuracy'?(tugPromptErrors===0?2:1):(1+bonus);
-        customScore+=tugPowers.complete(earned,tugPromptErrors===0);
+        const gain=tugPowers.complete(earned,tugPromptErrors===0);
+        customScore+=gain;
+        tugEffects.pull(gain,earned);
         customIndex++;tugPromptErrors=0;customValue='';
         tugSaveRecovery();syncTugPlayer(!tugIsTimed(tugRoom)&&customIndex>=customItems.length);nextCustomChallenge();
       }else{
@@ -639,7 +646,9 @@ function acceptCustomInput(value){
     if(customMode==='tug'){
       tugAttemptedChars+=units;tugErrors++;tugPromptErrors++;
       const penalty=tugMode()==='classic'?0:Math.min(customScore,tugPenalty());
-      customScore-=tugPowers.miss(penalty);
+      const loss=tugPowers.miss(penalty);
+      customScore-=loss;
+      if(penalty&&!loss)tugEffects.shield();
       cq('#customScore').textContent=customScore;
       tugSaveRecovery();syncTugPlayer(false);
     }
@@ -713,7 +722,7 @@ cq('#tugCreateForm').onsubmit=async event=>{
       const now=tugNow(),format=tugReadFormat();
       const challenges=tugDraw(source,format.roundMode==='timed'?source.length:count);
       const items=challenges.map(entry=>entry.text),itemLanguages=challenges.map(entry=>entry.language||'');
-      await fb.set(ref,{hostUid:currentUser.uid,...format,...tugPowers.settings(),roundNumber:1,wordPool:source.map(e=>({text:e.text,language:e.language||''})),items,itemLanguages,difficulty:normalizeTugDifficulty(cq('#tugDifficulty').value),challengeCount:items.length,language:selectedLanguage,keyboardMode:cq('#tugHostAuto').checked?'auto':'manual',teamMode:cq('#tugTeamMode').value,scoringMode:cq('#tugScoringMode').value,wrongKeyPenalty:Number(cq('#tugPenalty').value)||1,winLead:TUG_WIN_LEAD,status:'waiting',winner:'',createdAt:now,expiresAt:now+14400000,startedAt:0,startsAt:0,pausedAt:0,pausedMs:0,finishedAt:0,players:{}});
+      await fb.set(ref,{hostUid:currentUser.uid,...format,...tugPowers.settings(),studentSound:cq('#tfAllow').checked,roundNumber:1,wordPool:source.map(e=>({text:e.text,language:e.language||''})),items,itemLanguages,difficulty:normalizeTugDifficulty(cq('#tugDifficulty').value),challengeCount:items.length,language:selectedLanguage,keyboardMode:cq('#tugHostAuto').checked?'auto':'manual',teamMode:cq('#tugTeamMode').value,scoringMode:cq('#tugScoringMode').value,wrongKeyPenalty:Number(cq('#tugPenalty').value)||1,winLead:TUG_WIN_LEAD,status:'waiting',winner:'',createdAt:now,expiresAt:now+14400000,startedAt:0,startsAt:0,pausedAt:0,pausedMs:0,finishedAt:0,players:{}});
       tugCode=code;created=true;
     }
     if(!created)throw new Error('Could not create a room. Please try again.');
@@ -859,6 +868,7 @@ function watchTugRoom(){
     const previous=tugRoom;
     tugRoom=tugDisplayRoom(snap.val());
     tugBalance.observe(tugRoom);
+    tugEffects.room(tugRoom);
     if(tugRole==='player'&&!tugRoom.players?.[tugPlayerId]){
       closeTugRoom();openCustomGame('tug');tugError('You are no longer in this room.');return;
     }
@@ -934,11 +944,10 @@ function updateTugPlayerArena(room,players){
   tugAnimateScoreChange(cq('#tugWorld'),room,players);
   cq('#tugPlayerRopeMarker').style.left=`${position}%`;
   updateTugAvatarRow('#tugRedAvatars',players,'red',pulseMap);updateTugAvatarRow('#tugBlueAvatars',players,'blue',pulseMap);
-  const myStats=tugTeam==='red'?stats.red:stats.blue,other=tugTeam==='red'?stats.blue:stats.red;
-  const notice=cq('#tugPlayerFeedback');if(notice)notice.textContent=`${tugMode(room)==='classic'?'Classic Tug':tugMode(room)==='accuracy'?'Accuracy Tug':'Balanced Tug'} · ${tugErrors} mistakes · ${Math.round(currentTugAccuracy())}% accuracy${room.players?.[tugPlayerId]?.lateJoin?' · Practice only':''}`;
+  const myStats=tugTeam==='red'?stats.red:stats.blue;
+  const notice=cq('#tugPlayerFeedback');if(notice)notice.textContent=`${tugMode(room)==='classic'?'Classic Tug':tugMode(room)==='accuracy'?'Accuracy Tug':'Balanced Tug'} · ${tugErrors} mistake${tugErrors===1?'':'s'} · ${Math.round(currentTugAccuracy())}% accuracy${room.players?.[tugPlayerId]?.lateJoin?' · Practice only':''}`;
   tugPowers.student(room,myStats);
-  const lead=myStats.avg-other.avg;
-  cq('#tugPlayerStatus').textContent=lead>.05?`${teamLabel(tugTeam)} is pulling ahead!`:lead<-.05?'The other team is pulling ahead — keep typing!':'The rope is nearly centered. Keep pulling!';
+  tugEffects.score(room,stats);
 }
 function makeTugPlayerCard(player,total){
   const card=document.createElement('article');
@@ -1038,6 +1047,7 @@ function renderTugScoreboard(players,total){
 function renderTugTeacherArena(players){
   const stats=tugTeamStats(players),position=tugRopePosition(players),pulseMap=tugConsumeScoreBursts(players);
   tugPowers.teacher(tugRoom,stats);
+  tugEffects.score(tugRoom,stats);
   tugAnimateScoreChange(cq('#tugTeacherArena'),tugRoom,players);
   cq('#tugTeacherRedScore').textContent=stats.red.avg.toFixed(1);cq('#tugTeacherBlueScore').textContent=stats.blue.avg.toFixed(1);cq('#tugTeacherRopeMarker').style.left=`${position}%`;
   updateTugAvatarList(cq('#tugTeacherRedAvatars'),stats.red.players,'red',{pulses:pulseMap});
@@ -1110,6 +1120,7 @@ async function tugTryRestore(){
 
 
 document.addEventListener('keydown',e=>{
+  if(e.target.closest?.('#tfControls')&&(e.key===' '||e.key==='Enter'))return;
   if(customStage.hidden||customLive.hidden||e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.key==='Shift'){if(customMode==='tug'&&tugRole==='player'&&!tugPhysicalShiftHeld){tugPhysicalShiftHeld=true;if(normalizeTugDifficulty(customDifficulty())==='medium')renderCustomKeyboard()}return;}
   const key=physicalKey(e);

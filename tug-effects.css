@@ -1,0 +1,152 @@
+/* GLN Tug V3.4 */
+#tfControls[hidden],#tfHostCall[hidden],#tugPlayerStatus[hidden]{display:none!important}
+#tfControls{display:flex;justify-self:end;align-items:center;gap:6px}
+#tfControls button{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;color:var(--td-sub);
+  background:var(--td-bg);border:1px solid var(--td-line);padding:6px 10px;
+  min-height:34px;font:inherit;font-weight:700;font-size:.8rem;border-radius:9px;
+  white-space:nowrap;cursor:pointer
+}
+#tfControls button[aria-pressed=true]{color:var(--td-blue);border-color:currentColor}
+#tfControls button:disabled{opacity:.68;cursor:default}
+#tfControls button:focus-visible{outline:3px solid #399ef4;outline-offset:2px}
+#tfSound[aria-pressed=true] .tf-off,#tfSound[aria-pressed=false] .tf-on{display:none}
+#tugCreateForm #tfAllowLabel{
+  display:flex;flex-direction:row;align-items:flex-start;gap:9px;cursor:pointer;
+  line-height:1.4;font-size:.88rem;color:var(--td-ink)
+}
+#tfAllowLabel input{appearance:auto;flex:none;width:18px;height:18px;min-height:0;margin:1px 0 0;padding:0;accent-color:#2168c7}
+#tfAllowLabel small{display:block;color:var(--td-sub);font-weight:500;line-height:1.5;margin:3px 0;font-size:.8rem}
+#customGameStage .tug-match-bar.tf-time{position:relative;overflow:hidden}
+.tug-match-bar.tf-time::after{
+  position:absolute;content:"";bottom:0;left:0;width:100%;height:4px;
+  background:#69e6cb;transform:scaleX(var(--tf-left,1));transform-origin:left;
+  transition:transform .19s linear;pointer-events:none
+}
+.tug-match-bar.tf-time.tf-final::after{background:#ffb265}
+.tug-match-bar.tf-final .tug-match-clock{
+  color:#ffe1b4;background:#6c3317;box-shadow:0 0 0 4px #6c3317;
+  border-radius:5px;animation:tfTick 1s ease-out infinite
+}
+#tugTeacherArena{position:relative;container-type:inline-size}
+#tugTeacherArena .tug-arena-score.red{color:#bb2740!important;border-color:#faa2ae!important;background:#fff7f9!important}
+#tugTeacherArena .tug-arena-score.blue{color:#115ebb!important;border-color:#7bbcf9!important;background:#f5fbff!important}
+#tugTeacherArena .tug-arena-score :is(strong,span){color:inherit!important}
+#tugTeacherArena .tug-arena-score small{color:#4b617a!important}
+#tugWorld .tug-player-team.red>span{background:#b52543!important}
+#tugWorld .tug-player-team.blue>span{background:#135cb7!important}
+#tugWorld .tug-player-team:is(.red,.blue)>span{
+  color:white!important;font-variant-numeric:tabular-nums;letter-spacing:.02em!important;
+  font-size:.84rem!important;text-shadow:none!important;text-transform:none!important
+}
+#tugTeacherArena #tfHostCall,#tugWorld .tug-player-rope>#tugPlayerStatus{
+  position:absolute!important;z-index:6;left:50%!important;transform:translateX(-50%)!important;
+  width:max-content!important;max-width:95%!important;box-sizing:border-box;
+  color:#fff!important;background:#153456!important;text-shadow:none!important;
+  padding:7px 16px!important;border:1px solid #ffffff80;border-radius:24px;
+  box-shadow:0 4px 14px #14386525;line-height:1.25!important;text-align:center;
+  letter-spacing:.005em;font-size:clamp(.85rem,1.5vw,1.13rem)!important;font-weight:800;
+  pointer-events:none;font-variant-numeric:tabular-nums
+}
+#tugTeacherArena #tfHostCall{top:43px!important}
+#tugWorld .tug-player-rope>#tugPlayerStatus{top:12px!important}
+#tugWorld .tug-player-rope>#tugPlayerFeedback{
+  position:absolute;top:57px;left:50%;transform:translateX(-50%);margin:0;
+  color:#193858!important;background:transparent!important;width:96%;font-weight:700;
+  font-size:.82rem;line-height:1.3;text-align:center;text-shadow:none
+}
+#customGameStage :is(#tugTeacherArena,#tugWorld) .tf-call:is(#tfHostCall,#tugPlayerStatus)[data-side=red]{background:#aa213c!important}
+#customGameStage :is(#tugTeacherArena,#tugWorld) .tf-call:is(#tfHostCall,#tugPlayerStatus)[data-side=blue]{background:#1059ac!important}
+#customGameStage :is(#tugTeacherArena,#tugWorld) .tf-call:is(#tfHostCall,#tugPlayerStatus)[data-side=go]{background:#087650!important}
+#tugWorld .tug-character :is(.tug-character-name,.tug-character-meta),
+#tugTeacherArena .tug-character :is(.tug-character-name,.tug-character-meta){color:#173441!important;text-shadow:0 1px 2px #ffffff90}
+#customGameStage .tf-hit{animation:tfHit .42s ease-out}
+#customGameStage .tf-pop{animation:tfPop .4s ease-out}
+#customGameStage .tf-boost{animation:tfBoost .48s ease-out}
+#customGameStage .tf-block{animation:tfBlock .45s ease-out}
+@keyframes tfHit{0%{scale:1}28%{scale:1.13;filter:brightness(1.15)}100%{scale:1}}
+@keyframes tfPop{0%{scale:.82;opacity:.5}46%{scale:1.08;opacity:1}100%{scale:1}}
+@keyframes tfBoost{32%{scale:1.22;color:#e67d04;text-shadow:0 0 14px #ffc73199}}
+@keyframes tfBlock{32%{scale:1.1;color:#0587ed;text-shadow:0 0 12px #00d9ff}}
+@keyframes tfTick{0%{box-shadow:0 0 0 4px #6c3317,0 0 0 7px #ffae5666}55%{box-shadow:0 0 0 4px #6c3317,0 0 0 12px transparent}}
+@container(max-width:850px){
+  #tugTeacherArena #tfHostCall{top:117px!important;font-size:.85rem!important;padding:5px 12px!important}
+}
+@media(max-width:620px){
+  #tugTeacherArena #tfHostCall{top:92px!important;font-size:.79rem!important}
+}
+@media(max-width:850px){
+  #tugWorld .tug-player-rope>#tugPlayerStatus{top:48px!important;font-size:.78rem!important;padding:5px 12px!important}
+  #tugWorld .tug-player-rope>#tugPlayerFeedback{top:82px;font-size:.72rem}
+  #customGameStage .game-stage-top:has(#tfControls:not([hidden])){grid-template-columns:1fr auto;gap:4px;padding:8px 10px}
+  #customGameStage .game-stage-top:has(#tfControls:not([hidden]))>strong{display:none}
+  #tfControls button{font-size:.74rem;gap:4px;padding:6px 7px}
+}
+@media(max-width:620px){
+  #tugWorld .tug-player-team:is(.red,.blue)>span{font-size:.68rem!important;padding-inline:1px!important}
+  #tugWorld .tug-player-rope>#tugPlayerStatus{top:43px!important}
+  #tugWorld .tug-player-rope>#tugPlayerFeedback{top:75px;font-size:.67rem}
+  #tugTeacherArena .tug-arena-score{width:93%!important}
+}
+@media(max-width:380px){
+  #tfSound svg{display:none}
+  #tfControls button{padding:5px;font-size:.7rem}
+  #tfControls{gap:4px}
+  #customGameStage #customBackGames{font-size:.75rem;padding-inline:0}
+}
+#customGameStage.tf-still:is(#customGameStage) :is(#tugTeacherLive,#customGameLive,#customGameResults,#tugLobby) *,
+#customGameStage.tf-still:is(#customGameStage) :is(#tugTeacherLive,#customGameLive,#customGameResults,#tugLobby) *::after,
+#customGameStage.tf-still:is(#customGameStage) :is(#tugTeacherLive,#customGameLive,#customGameResults,#tugLobby) *::before{
+ animation:none!important;transition:none!important
+}
+#customGameStage.tf-still :is(.tug-celebration-confetti,.tug-character-pop){display:none!important}
+@media print{#tfControls,.tug-match-bar.tf-time::after{display:none!important}}
+/* Each half of a crowded arena scrolls independently, including on touchscreens. */
+#tugWorld .tug-player-team>div:is(#tugRedAvatars,#tugBlueAvatars),
+#tugTeacherArena .tug-live-avatars>span:is(#tugTeacherRedAvatars,#tugTeacherBlueAvatars){
+  display:flex!important;flex-flow:row nowrap!important;justify-content:flex-start!important;
+  overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:thin;
+  scroll-snap-type:x proximity;overscroll-behavior-x:contain;
+  max-width:100%!important;width:100%!important;min-width:0!important;
+  box-sizing:border-box;gap:0!important;container-type:inline-size
+}
+#tugWorld .tug-player-team>div#tugBlueAvatars,
+#tugTeacherArena .tug-live-avatars>span#tugTeacherBlueAvatars{flex-direction:row-reverse!important}
+#tugWorld .tug-player-team>div:is(#tugRedAvatars,#tugBlueAvatars){
+  max-width:96%!important; padding:0 0 20px!important;
+}
+#tugWorld .tug-player-team .tug-character.is-me{order:-1}
+#tugTeacherArena .tug-live-avatars>span .tug-character,
+#tugWorld .tug-player-team>div .tug-character{
+  scroll-snap-align:start;min-width:0!important;max-width:100%!important;
+  flex:0 0 calc(100% / var(--tf-slots, 2))!important;box-sizing:border-box
+}
+#tugWorld .tug-player-team>div .tug-avatar-art,
+#tugTeacherArena .tug-live-avatars>span .tug-avatar-art{max-width:98%!important}
+@container(min-width:220px){.tug-character{--tf-slots:3}}
+@container(min-width:320px){.tug-character{--tf-slots:4}}
+@container(min-width:420px){.tug-character{--tf-slots:5}}
+@container(min-width:510px){.tug-character{--tf-slots:6}}
+@container(min-width:640px){.tug-character{--tf-slots:7}}
+@container(min-width:760px){.tug-character{--tf-slots:8}}
+@container(min-width:960px){.tug-character{--tf-slots:10}}
+#tugTeacherArena .tug-live-avatars>span{padding-top:25px!important;background:transparent!important}
+#tugTeacherArena .tug-rope-wrap>.tug-rope-line{bottom:82px!important}
+#tugWorld .tug-player-rope>.tug-rope-line{top:auto!important;bottom:130px!important}
+#tugWorld .tug-player-team .tug-character :is(.tug-character-name,.tug-character-meta){opacity:1!important;text-shadow:none}
+body.theme-rgb #tugWorld .tug-player-rope>#tugPlayerFeedback,
+body.theme-rgb #tugWorld .tug-character :is(.tug-character-name,.tug-character-meta),
+body.theme-rgb #tugTeacherArena .tug-character :is(.tug-character-name,.tug-character-meta){
+ color:#fff!important;text-shadow:0 1px 3px #00132f
+}
+@media(max-width:620px){
+  #tugTeacherArena .tug-rope-wrap>.tug-rope-line{bottom:54px!important}
+  #tugWorld .tug-player-rope>.tug-rope-line{bottom:106px!important}
+}
+@media(min-width:621px){
+ #tugWorld .tug-player-team>div#tugRedAvatars{margin-left:clamp(0px,calc(24% - 65px),23%)!important}
+ #tugWorld .tug-player-team>div#tugBlueAvatars{margin-right:clamp(0px,calc(24% - 65px),23%)!important}
+ #tugWorld .tug-player-team>div:is(#tugRedAvatars,#tugBlueAvatars){
+   max-width:calc(96% - clamp(0px,calc(24% - 65px),23%))!important
+ }
+}

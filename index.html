@@ -58,6 +58,7 @@
   <link rel="stylesheet" href="tug-balance.css?v=20261229-31">
   <link rel="stylesheet" href="tug-dashboard.css?v=20261229-32">
   <link rel="stylesheet" href="tug-powers.css?v=20261229-33">
+  <link rel="stylesheet" href="tug-effects.css?v=20261229-34">
 </head>
 <body>
   <main class="app-shell">
@@ -166,7 +167,15 @@
         <div class="game-keyboard keyboard" id="gameKeyboard"></div>
       </section>
       <section class="custom-game-stage" id="customGameStage" hidden aria-live="polite">
-        <div class="game-stage-top"><button class="back-games" id="customBackGames" type="button">← All games</button><strong id="customGameTitle">Typing Adventure</strong><button class="button ghost" id="customRestart" type="button">↻ Restart</button></div>
+        <div class="game-stage-top"><button class="back-games" id="customBackGames" type="button">← All games</button><strong id="customGameTitle">Typing Adventure</strong><button class="button ghost" id="customRestart" type="button">↻ Restart</button>
+          <div id="tfControls" role="group" aria-label="Game effects on this device" hidden>
+            <button type="button" id="tfSound" aria-pressed="false" aria-label="Sound on this device">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="tf-off" d="m16 10 5 5m0-5-5 5"/><path class="tf-on" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg>
+              <span>Sound off</span>
+            </button>
+            <button type="button" id="tfMotion" aria-pressed="true" aria-label="Animations on this device"><span>Motion on</span></button>
+          </div>
+        </div>
         <div class="custom-game-setup" id="customGameSetup">
           <div class="custom-game-intro"><span id="customGameIcon">🧭</span><div><h2 id="customSetupTitle">Build a Typing Adventure</h2><p>Paste one word or complete sentence on each line.</p></div></div>
           <label class="custom-list-label">Teacher word or sentence list<textarea id="customWordsInput" rows="8" maxlength="4000" lang="ksw" placeholder="မိၢ်&#10;ပၢ်&#10;မိၢ်ဒီးပၢ်အိၣ်လၢဟံၣ်။"></textarea><small>Use one word or sentence per line. Commas also work for word lists.</small></label>
@@ -205,6 +214,7 @@
                 <label>Scoring mode<select id="tugScoringMode"><option value="classic" selected>Classic Tug · original scoring</option><option value="accuracy">Accuracy Tug · wrong keys lose pulls</option><option value="balanced">Balanced Tug · speed and accuracy</option></select></label>
                 <label id="tugPenaltyRow" hidden>Pull penalty per wrong key<select id="tugPenalty"><option value="1" selected>1 pull</option><option value="2">2 pulls</option><option value="3">3 pulls</option></select></label>
               </div>
+              <label id="tfAllowLabel"><input type="checkbox" id="tfAllow"><span>Let students turn on sound effects<small>All devices start muted. You can turn on sound on the teacher screen independently.</small></span></label>
               <fieldset id="tpSettings">
                 <label class="tp-master"><input type="checkbox" id="tpOn" aria-controls="tpOptions"> Streaks &amp; power-ups <small>Optional</small></label>
                 <div id="tpOptions" hidden>
@@ -278,6 +288,7 @@
           </section>
           <div class="tp-strip" id="tpTeacher" hidden></div>
           <div class="tug-teacher-arena" id="tugTeacherArena">
+            <div class="tf-call" id="tfHostCall" hidden></div>
             <div class="tug-arena-score red"><span>TEAM A</span><strong id="tugTeacherRedScore">0.0</strong><small>avg pulls</small></div>
             <div class="tug-rope-wrap"><div class="tug-rope-line"><span class="tug-rope-knot" id="tugTeacherRopeMarker">🪢</span><i class="tug-finish red"></i><i class="tug-center"></i><i class="tug-finish blue"></i></div><div class="tug-live-avatars"><span id="tugTeacherRedAvatars"></span><span id="tugTeacherBlueAvatars"></span></div></div>
             <div class="tug-arena-score blue"><span>TEAM B</span><strong id="tugTeacherBlueScore">0.0</strong><small>avg pulls</small></div>
@@ -299,7 +310,7 @@
             <span id="tpFire" hidden></span><span id="tpGuard" hidden>🛡️ Shield ready</span>
             <span id="tpGroup" hidden></span><strong id="tpEvent" role="status" hidden></strong>
           </div>
-          <div class="tug-world" id="tugWorld" hidden><div class="tug-player-team red"><span>TEAM A</span><div id="tugRedAvatars"></div></div><div class="tug-player-rope"><div class="tug-rope-line"><span class="tug-rope-knot" id="tugPlayerRopeMarker">🪢</span><i class="tug-finish red"></i><i class="tug-center"></i><i class="tug-finish blue"></i></div><p id="tugPlayerStatus">Pull for your team!</p><span class="tug-v2-feedback" id="tugPlayerFeedback"></span></div><div class="tug-player-team blue"><span>TEAM B</span><div id="tugBlueAvatars"></div></div></div>
+          <div class="tug-world" id="tugWorld" hidden><div class="tug-player-team red"><span>TEAM A</span><div id="tugRedAvatars"></div></div><div class="tug-player-rope"><div class="tug-rope-line"><span class="tug-rope-knot" id="tugPlayerRopeMarker">🪢</span><i class="tug-finish red"></i><i class="tug-center"></i><i class="tug-finish blue"></i></div><p class="tf-call" id="tugPlayerStatus">Pull for your team!</p><span class="tug-v2-feedback" id="tugPlayerFeedback"></span></div><div class="tug-player-team blue"><span>TEAM B</span><div id="tugBlueAvatars"></div></div></div>
           <div class="tug-v2-live-overlay" id="tugRoundOverlay" hidden aria-live="polite"><strong id="tugRoundOverlayText">READY</strong><span id="tugRoundOverlayHint">Waiting for the next round</span></div>
           <div class="custom-challenge"><span>TYPE THIS</span><span class="tug-language-badge" id="tugPlayerLanguage" hidden>Keyboard: Sgaw Karen</span><div class="custom-target" id="customTarget" lang="ksw"></div><div class="custom-typed" id="customTyped" lang="ksw"></div><p>Start typing with your English keyboard.</p></div><div class="tug-keyboard-toolbar" id="tugKeyboardToolbar" hidden>
             <span>Keyboard</span>
@@ -1256,11 +1267,12 @@ Taylor</textarea><small>Enter one student per line.</small></label>
   <script src="practice.js?v=20261023-type-tab-return-fix-1"></script>
   <script src="games.js?v=20260915-unified-keyboard-1"></script>
   <script src="game-language-auto.js?v=20261025-race-empty-screen-fix-1"></script>
-  <script src="tug-match.js?v=20261229-33"></script>
+  <script src="tug-match.js?v=20261229-34"></script>
   <script src="tug-balance.js?v=20261229-31"></script>
   <script src="tug-dashboard.js?v=20261229-32"></script>
   <script src="tug-powers.js?v=20261229-33"></script>
-  <script src="custom-games.js?v=20261229-33"></script>
+  <script src="tug-effects.js?v=20261229-34"></script>
+  <script src="custom-games.js?v=20261229-34"></script>
   <script src="race.js?v=20261027-v5-2-3-results"></script>
   <script src="bus-call.js?v=20260917-lineup-toggle-1"></script>
   <script src="race-features.js?v=20261027-v5-2-3-results"></script>

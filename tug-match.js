@@ -92,6 +92,7 @@ function tugPaintClock(room){
 function tugTick(){
   if(!['playing','paused'].includes(tugRoom?.status))return;
   tugPaintClock(tugRoom);
+  tugEffects.tick(tugRoom);
   if(tugRole==='player')tugPowers.tick();
   tugUpdateOverlay();
   if(tugRole==='host'){tugDashboardUI.tick();tugCheckEnd()}
