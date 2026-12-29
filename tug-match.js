@@ -93,7 +93,7 @@ function tugTick(){
   if(!['playing','paused'].includes(tugRoom?.status))return;
   tugPaintClock(tugRoom);
   tugUpdateOverlay();
-  if(tugRole==='host')tugCheckEnd();
+  if(tugRole==='host'){tugDashboardUI.tick();tugCheckEnd()}
 }
 function tugRoundOutcome(room,manual=false,now=tugNow()){
   if(!manual&&(room.status!=='playing'||tugElapsed(room,now)<0))return null;
@@ -109,7 +109,7 @@ function tugResetPlayers(room,start){
   for(const p of Object.values(room.players||{})){
     Object.assign(p,{score:0,index:0,correctChars:0,attemptedChars:0,errors:0,wpm:0,accuracy:0,
       finished:false,finishedAt:0,lateJoin:false,roundStartedAt:start});
-    delete p.timedScore;delete p.timedIndex;
+    delete p.timedScore;delete p.timedIndex;delete p.lastInputMs;
   }
 }
 function tugStartRound(room,now,next){

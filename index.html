@@ -56,6 +56,7 @@
   <link rel="stylesheet" href="classroom-join-count.css?v=20261229-1" />
   <link rel="stylesheet" href="tug-match.css?v=20261229-30">
   <link rel="stylesheet" href="tug-balance.css?v=20261229-31">
+  <link rel="stylesheet" href="tug-dashboard.css?v=20261229-32">
 </head>
 <body>
   <main class="app-shell">
@@ -221,7 +222,7 @@
           <p class="custom-error" id="tugClassError" role="alert"></p>
         </div>
         <div class="tug-lobby" id="tugLobby" hidden>
-          <div class="tug-room-code"><span>ROOM CODE</span><strong id="tugRoomCode">—</strong><button class="button ghost" id="copyTugCode" type="button">Copy code</button><div class="room-joined" role="status" aria-atomic="true"><b id="tugPlayerCount">0 joined</b><small id="tugTeamCounts"></small></div></div>
+          <div class="tug-room-code"><span>ROOM CODE</span><strong id="tugRoomCode">—</strong><button class="button ghost" id="copyTugCode" type="button">Copy code</button><div class="room-joined" role="status" aria-atomic="true"><b id="tugPlayerCount">0 joined</b><small id="tugTeamCounts"></small><small id="tdLobbyPresence" hidden></small></div></div>
           <div class="tug-lobby-copy"><span class="tug-language-badge" id="tugLobbyLanguage">Keyboard: Sgaw Karen</span><h2 id="tugLobbyTitle">Waiting for players</h2><div id="tugLobbyFormat" class="tug-format-note"></div><p id="tugLobbyHint">Share the room code with your players.</p><div class="tug-team-actions">
               <button class="button ghost" id="tugBalanceTeams" type="button" hidden>Even team sizes</button>
               <button class="button ghost" id="tugSmartTeams" type="button" hidden>Smart balance</button>
@@ -237,6 +238,30 @@
             <div class="tug-match-wins" id="tugHostWins"><b>Team A</b><strong id="tugHostScore"></strong><b>Team B</b></div>
             <div class="tug-match-clock" id="tugHostClock" role="timer" aria-live="off"></div>
           </div>
+          <section id="tugDashboard" aria-label="Teacher dashboard" hidden>
+            <div class="td-controls">
+              <div id="tdFilters" role="group" aria-label="Show student names by status">
+                <button type="button" data-td="online" aria-pressed="false"><b>0</b> Online</button>
+                <button type="button" data-td="offline" aria-pressed="false"><b>0</b> Offline</button>
+                <button type="button" data-td="unknown" aria-pressed="false" hidden><b>0</b> Unconfirmed</button>
+                <button type="button" data-td="new" aria-pressed="false"><b>0</b> Not started</button>
+                <button type="button" data-td="idle" aria-pressed="false"><b>0</b> Idle</button>
+                <button type="button" data-td="done" aria-pressed="false"><b>0</b> Finished</button>
+              </div>
+              <label id="tdLimitLabel">Idle after
+                <select id="tdLimit"><option value="15">15 sec</option><option value="30" selected>30 sec</option><option value="45">45 sec</option><option value="60">60 sec</option></select>
+              </label>
+            </div>
+            <p id="tdNetwork" role="status" hidden>Reconnecting… Showing the last known room data.</p>
+            <div id="tdDetail" hidden>
+              <div><b id="tdDetailTitle"></b><button type="button" id="tdDismiss">Hide names</button></div>
+              <div id="tdNames"></div>
+            </div>
+            <div class="td-stats" aria-label="Team performance">
+              <div class="td-red"><b>Team A</b><span id="tdRedSpeed"></span><span id="tdRedAccuracy"></span></div>
+              <div class="td-blue"><b>Team B</b><span id="tdBlueSpeed"></span><span id="tdBlueAccuracy"></span></div>
+            </div>
+          </section>
           <div class="tug-teacher-arena" id="tugTeacherArena">
             <div class="tug-arena-score red"><span>TEAM A</span><strong id="tugTeacherRedScore">0.0</strong><small>avg pulls</small></div>
             <div class="tug-rope-wrap"><div class="tug-rope-line"><span class="tug-rope-knot" id="tugTeacherRopeMarker">🪢</span><i class="tug-finish red"></i><i class="tug-center"></i><i class="tug-finish blue"></i></div><div class="tug-live-avatars"><span id="tugTeacherRedAvatars"></span><span id="tugTeacherBlueAvatars"></span></div></div>
@@ -1211,9 +1236,10 @@ Taylor</textarea><small>Enter one student per line.</small></label>
   <script src="practice.js?v=20261023-type-tab-return-fix-1"></script>
   <script src="games.js?v=20260915-unified-keyboard-1"></script>
   <script src="game-language-auto.js?v=20261025-race-empty-screen-fix-1"></script>
-  <script src="tug-match.js?v=20261229-30"></script>
+  <script src="tug-match.js?v=20261229-32"></script>
   <script src="tug-balance.js?v=20261229-31"></script>
-  <script src="custom-games.js?v=20261229-31"></script>
+  <script src="tug-dashboard.js?v=20261229-32"></script>
+  <script src="custom-games.js?v=20261229-32"></script>
   <script src="race.js?v=20261027-v5-2-3-results"></script>
   <script src="bus-call.js?v=20260917-lineup-toggle-1"></script>
   <script src="race-features.js?v=20261027-v5-2-3-results"></script>

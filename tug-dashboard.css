@@ -1,0 +1,74 @@
+/* GLN Tug V3.2 • teacher dashboard */
+#customGameStage{
+  --td-panel:#fff;--td-bg:#f3f7fc;--td-line:#d8e3f0;--td-ink:#193555;--td-sub:#49617c;
+  --td-green:#096446;--td-red:#a3283d;--td-orange:#924609;--td-blue:#175fa8;--td-wait:#705316;
+}
+body.theme-rgb #customGameStage{
+  --td-panel:#10263e;--td-bg:#0d1e33;--td-line:#324d68;--td-ink:#ecf6ff;--td-sub:#bfd2e7;
+  --td-green:#74f1c0;--td-red:#ffa0ab;--td-orange:#ffb975;--td-blue:#87caff;--td-wait:#f5d477;
+}
+#tugDashboard[hidden],#tugDashboard [hidden],#tdLobbyPresence[hidden]{display:none!important}
+#tugDashboard{
+  background:var(--td-panel);color:var(--td-ink);padding:12px clamp(10px,2vw,24px);
+  border-bottom:1px solid var(--td-line);font-variant-numeric:tabular-nums;
+}
+#tugDashboard button,#tdLimit{
+  border-radius:9px;background:var(--td-panel);border:1px solid var(--td-line);
+  color:var(--td-ink);font:inherit;font-weight:700;font-size:.81rem;padding:8px 11px;
+  min-height:38px;cursor:pointer;line-height:1.15;
+}
+#tugDashboard :is(button,select):focus-visible{outline:3px solid #3884dc;outline-offset:2px}
+#tugDashboard button:hover,#tugDashboard button[aria-pressed=true]{background:var(--td-bg);border-color:var(--td-blue)}
+#tugDashboard button[aria-pressed=true]{box-shadow:inset 0 -2px 0 var(--td-blue)}
+#tugDashboard .td-controls,#tdFilters,#tdLimitLabel,#tdDetail>div:first-child,#tdNames{
+  display:flex;flex-wrap:wrap;gap:7px;align-items:center;
+}
+#tugDashboard .td-controls,#tdDetail>div:first-child{justify-content:space-between}
+#tdFilters button{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+#tdFilters b{font-size:1.04rem;font-weight:850;font-variant-numeric:tabular-nums}
+#tdLimitLabel{color:var(--td-sub);font-size:.8rem;font-weight:650}
+#tdLimit{padding:7px}
+#tdFilters [data-td=online] b,#customGameStage .td-state[data-state=online],#customGameStage .td-state[data-state=done]{color:var(--td-green)}
+#tdFilters [data-td=offline] b,#customGameStage .td-state[data-state=offline]{color:var(--td-red)}
+#tdFilters [data-td=idle] b,#customGameStage .td-state[data-state=idle]{color:var(--td-orange)}
+#tdFilters [data-td=new] b,#customGameStage .td-state[data-state=new]{color:var(--td-wait)}
+#tdFilters [data-td=done] b{color:var(--td-blue)}
+#tdDetail{margin-top:10px;padding:8px 12px 12px;background:var(--td-bg);border-radius:11px;font-size:.88rem}
+#tdNames{max-height:160px;overflow:auto;align-content:start;margin-top:6px}
+#tdNames span{font-size:.82rem;font-weight:650;padding:5px 9px;border-radius:6px;background:var(--td-panel);border:1px solid var(--td-line);overflow-wrap:anywhere}
+#tdNetwork{font-size:.86rem;color:var(--td-orange);font-weight:750;margin:10px 0 0}
+#tugDashboard .td-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+#tugDashboard .td-stats>div{
+  background:var(--td-bg);border-radius:9px;display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;
+  padding:10px 14px;box-shadow:inset 4px 0 0 #e15a62;
+}
+#tugDashboard .td-stats .td-blue{box-shadow:inset 4px 0 0 #428ae0}
+#tugDashboard .td-stats b{font-size:.92rem;color:var(--td-red);margin-right:auto}
+#tugDashboard .td-stats .td-blue b{color:var(--td-blue)}
+#tugDashboard .td-stats span{font-weight:700;font-size:.85rem}
+#customGameStage .td-state,#customGameStage .td-share{
+  display:block;margin-top:3px;font-size:.76rem;line-height:1.4;font-weight:750;color:var(--td-sub);
+}
+#customGameStage .td-state:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:5px;vertical-align:1px}
+#tugScoreboard .tug-score-card[data-activity=offline]{box-shadow:inset 4px 0 0 #e05260}
+#tugScoreboard .tug-score-card[data-activity=idle]{box-shadow:inset 4px 0 0 #e99b38}
+#tugScoreboard .tug-score-card[data-activity=new]{box-shadow:inset 4px 0 0 #d9b441}
+#tugScoreboard .tug-score-card .tug-score-metrics span,#tugScoreboard .tug-score-card .tug-score-info span{color:var(--td-sub)}
+@media(max-width:850px){
+  #tugDashboard .td-stats>div{align-items:flex-start;flex-direction:column;gap:4px;padding:9px 11px}
+  #tdFilters{flex:1 1 100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(116px,1fr))}
+  #tdFilters button{font-size:.78rem;padding:7px 4px}
+  #tdLimitLabel{margin-left:auto}
+}
+@media(max-width:480px){
+  #tugDashboard{padding:10px}
+  #tdFilters{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  #tdFilters button{font-size:.74rem;white-space:normal;overflow-wrap:anywhere}
+  #tugDashboard .td-stats{gap:6px}
+  #tugDashboard .td-stats span{font-size:.75rem}
+  #tugScoreboard{padding-inline:7px}
+  #tugScoreboard .tug-score-team{padding:8px}
+}
+@media print{
+  #tugDashboard .td-controls,#tdNetwork,#tdDetail,#customGameStage .td-state{display:none!important}
+}
