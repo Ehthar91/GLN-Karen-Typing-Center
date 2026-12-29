@@ -421,7 +421,7 @@ cq('#tugChooseRed').onclick=()=>{if(!cq('#tugChooseRed').disabled){tugSelectedTe
 cq('#tugChooseBlue').onclick=()=>{if(!cq('#tugChooseBlue').disabled){tugSelectedTeam='blue';renderTugTeamChoice()}};
 
 function closeTugRoom(forget=true){
-  tugBalance.close(forget);
+  tugBalance.close(forget);tugPowers.clear();
   cq('#tugStudentBar').hidden=true;cq('#tugHostBar').hidden=true;
   if(tugUnsubscribe){tugUnsubscribe();tugUnsubscribe=null}
   tugDashboardUI.close();
@@ -600,6 +600,7 @@ function syncTugPlayer(finished=false){
     progress.timedIndex=customIndex;progress.timedScore=customScore;
     progress.index=Math.min(50,customIndex);
   }
+  if(tugRoom.powers)progress.combo=tugPowers.snapshot(customScore,tugPromptErrors);
   // A stale Chromebook write must never overwrite Race Again or a newer word.
   return fb.runTransaction(tugPlayerRef(tugCode,tugPlayerId),prior=>{
     if(!prior||Number(prior.roundStartedAt||0)!==roundStartedAt||prior.finished)return;
@@ -621,7 +622,9 @@ function acceptCustomInput(value){
         const elapsed=Math.max(.5,(performance.now()-tugPromptStartedAt-(tugPausedMilliseconds()-tugPromptPauseBase))/1000);
         const promptWpm=(textUnits(tugPromptAtIndex())/5)/(elapsed/60);
         const bonus=promptWpm>=speedBonusWpm()&&tugPromptErrors===0?1:0;
-        customScore+=tugMode()==='accuracy'?(tugPromptErrors===0?2:1):(1+bonus);customIndex++;
+        const earned=tugMode()==='accuracy'?(tugPromptErrors===0?2:1):(1+bonus);
+        customScore+=tugPowers.complete(earned,tugPromptErrors===0);
+        customIndex++;tugPromptErrors=0;customValue='';
         tugSaveRecovery();syncTugPlayer(!tugIsTimed(tugRoom)&&customIndex>=customItems.length);nextCustomChallenge();
       }else{
         customScore++;customIndex++;nextCustomChallenge();
@@ -633,7 +636,13 @@ function acceptCustomInput(value){
   }else{
     const feedback=cq('#customTyped');feedback.classList.add('wrong');
     clearTimeout(feedback._wrongTimer);feedback._wrongTimer=setTimeout(()=>feedback.classList.remove('wrong'),300);
-    if(customMode==='tug'){tugAttemptedChars+=units;tugErrors++;tugPromptErrors++;if(tugMode()!=='classic')customScore=Math.max(0,customScore-tugPenalty());tugSaveRecovery();syncTugPlayer(false)}
+    if(customMode==='tug'){
+      tugAttemptedChars+=units;tugErrors++;tugPromptErrors++;
+      const penalty=tugMode()==='classic'?0:Math.min(customScore,tugPenalty());
+      customScore-=tugPowers.miss(penalty);
+      cq('#customScore').textContent=customScore;
+      tugSaveRecovery();syncTugPlayer(false);
+    }
     else if(customDifficulty()==='hard'){customLives--;nextCustomChallenge()}
   }
 }
@@ -654,7 +663,12 @@ function finishCustomGame(){
 function tugTeamStats(players,room=tugRoom){
   const eligible=room?.scoredRoster&&room.status!=='waiting'?players.filter(p=>room.scoredRoster.includes(p.id)&&!p.lateJoin):players.filter(p=>!p.lateJoin);
   const groups={red:eligible.filter(p=>p.team==='red'),blue:eligible.filter(p=>p.team==='blue')};
-  const calc=list=>{const total=list.reduce((sum,p)=>sum+(Number(p.score)||0),0);return{players:list,total,avg:list.length?total/list.length:0}};
+  const calc=list=>{
+    const total=list.reduce((sum,p)=>sum+(Number(p.score)||0),0);
+    // Derived once from the scored roster. Never add it to personal scores.
+    const teamwork=!!room?.powers?.team&&list.length>0&&list.every(p=>Number(p.index)>0);
+    return {players:list,total,teamwork,avg:list.length?total/list.length+Number(teamwork):0};
+  };
   return{red:calc(groups.red),blue:calc(groups.blue)};
 }
 function tugRopePosition(players){
@@ -699,7 +713,7 @@ cq('#tugCreateForm').onsubmit=async event=>{
       const now=tugNow(),format=tugReadFormat();
       const challenges=tugDraw(source,format.roundMode==='timed'?source.length:count);
       const items=challenges.map(entry=>entry.text),itemLanguages=challenges.map(entry=>entry.language||'');
-      await fb.set(ref,{hostUid:currentUser.uid,...format,roundNumber:1,wordPool:source.map(e=>({text:e.text,language:e.language||''})),items,itemLanguages,difficulty:normalizeTugDifficulty(cq('#tugDifficulty').value),challengeCount:items.length,language:selectedLanguage,keyboardMode:cq('#tugHostAuto').checked?'auto':'manual',teamMode:cq('#tugTeamMode').value,scoringMode:cq('#tugScoringMode').value,wrongKeyPenalty:Number(cq('#tugPenalty').value)||1,winLead:TUG_WIN_LEAD,status:'waiting',winner:'',createdAt:now,expiresAt:now+14400000,startedAt:0,startsAt:0,pausedAt:0,pausedMs:0,finishedAt:0,players:{}});
+      await fb.set(ref,{hostUid:currentUser.uid,...format,...tugPowers.settings(),roundNumber:1,wordPool:source.map(e=>({text:e.text,language:e.language||''})),items,itemLanguages,difficulty:normalizeTugDifficulty(cq('#tugDifficulty').value),challengeCount:items.length,language:selectedLanguage,keyboardMode:cq('#tugHostAuto').checked?'auto':'manual',teamMode:cq('#tugTeamMode').value,scoringMode:cq('#tugScoringMode').value,wrongKeyPenalty:Number(cq('#tugPenalty').value)||1,winLead:TUG_WIN_LEAD,status:'waiting',winner:'',createdAt:now,expiresAt:now+14400000,startedAt:0,startsAt:0,pausedAt:0,pausedMs:0,finishedAt:0,players:{}});
       tugCode=code;created=true;
     }
     if(!created)throw new Error('Could not create a room. Please try again.');
@@ -767,6 +781,7 @@ cq('#tugJoinForm').onsubmit=async event=>{
 function showTugLobby(data){
   cq('#tugClassSetup').hidden=true;customSetup.hidden=true;customLive.hidden=true;customResults.hidden=true;cq('#tugTeacherLive').hidden=true;cq('#tugLobby').hidden=false;
   cq('#tugRoomCode').textContent=tugCode;
+  tugPowers.lobby(tugRoom);
   cq('#tugLobbyFormat').textContent=tugFormatLabel(tugRoom||tugReadFormat(),true);
   tugUpdateRoomLanguage(tugRoom?.language||customLanguage);
   const host=tugRole==='host';
@@ -891,12 +906,25 @@ function beginTugPlayer(room){
   customIndex=Math.max(0,Math.min(tugIsTimed(room)?Number.MAX_SAFE_INTEGER:customItems.length,Number(me.index)||0));
   customScore=Number(me.score)||0;customValue='';customLanguage=normalizeTugLanguage(room.language);customDifficultyMode=normalizeTugDifficulty(room.difficulty);customKeyboardShifted=false;
   tugTeam=me.team;tugCorrectChars=Number(me.correctChars)||0;tugAttemptedChars=Number(me.attemptedChars)||0;tugErrors=Number(me.errors)||0;tugGameStartedAt=room.startedAt||tugNow();
-  const recovered=tugGetRecovery();if(recovered?.code===tugCode&&recovered?.uid===tugPlayerId&&Number(recovered.round)===Number(room.startedAt)&&Number(recovered.index)===customIndex){customValue=String(recovered.value||'');tugCorrectChars=Math.max(tugCorrectChars,Number(recovered.correct)||0);tugAttemptedChars=Math.max(tugAttemptedChars,Number(recovered.attempted)||0);tugErrors=Math.max(tugErrors,Number(recovered.errors)||0);tugPromptErrors=Number(recovered.promptErrors)||0}
+  tugPowers.begin(room,me);
+  const local=tugGetRecovery();
+  const recovered=local?.code===tugCode&&local?.uid===tugPlayerId&&Number(local.round)===Number(room.startedAt)&&Number(local.index)===customIndex?local:null;
+  if(recovered){customValue=String(recovered.value||'');tugCorrectChars=Math.max(tugCorrectChars,Number(recovered.correct)||0);tugAttemptedChars=Math.max(tugAttemptedChars,Number(recovered.attempted)||0);tugErrors=Math.max(tugErrors,Number(recovered.errors)||0);tugPromptErrors=Number(recovered.promptErrors)||0}
   cq('#tugLobby').hidden=true;cq('#tugClassSetup').hidden=true;cq('#tugTeacherLive').hidden=true;customResults.hidden=true;cq('#customResultActions').hidden=true;customLive.hidden=false;
   cq('#adventureWorld').hidden=true;cq('#tugWorld').hidden=false;cq('#customStatusLabel').textContent='Prompt';cq('#customLifeLabel').textContent='Team';
   cq('#customTarget').lang=languageTagFor(room.language);cq('#customTyped').lang=languageTagFor(room.language);
   tugUpdateRoomLanguage(customLanguage);cq('#tugPlayerLanguage').textContent=`Practice text: ${tugLanguageName(room.language)}`;cq('#tugPlayerLanguage').hidden=false;
-  updateTugPlayerArena(room,Object.values(room.players||{}));nextCustomChallenge();if(recovered?.value&&Number(recovered.index)===customIndex&&Number(recovered.round)===Number(room.startedAt)){customValue=String(recovered.value).slice(0,tugPromptAtIndex()?.length||0);tugPromptErrors=Number(recovered.promptErrors)||0;cq('#customTyped').textContent=customValue;renderCustomTarget();renderCustomKeyboard();tugSaveRecovery()}tugUpdateOverlay();
+  updateTugPlayerArena(room,Object.values(room.players||{}));nextCustomChallenge();
+  if(!customLive.hidden){
+    // A first-key mistake must survive a refresh even with an empty input.
+    tugPromptErrors=Math.max(Number(recovered?.promptErrors)||0,Number(me.combo?.misses)||0);
+    if(recovered?.value){
+      customValue=String(recovered.value).slice(0,tugPromptAtIndex()?.length||0);
+      cq('#customTyped').textContent=customValue;renderCustomTarget();renderCustomKeyboard();
+    }
+    tugSaveRecovery();
+  }
+  tugUpdateOverlay();
 }
 function updateTugAvatarRow(selector,players,team,pulseMap={}){
   updateTugAvatarList(cq(selector),players,team,{highlight:true,pulses:pulseMap});
@@ -908,6 +936,7 @@ function updateTugPlayerArena(room,players){
   updateTugAvatarRow('#tugRedAvatars',players,'red',pulseMap);updateTugAvatarRow('#tugBlueAvatars',players,'blue',pulseMap);
   const myStats=tugTeam==='red'?stats.red:stats.blue,other=tugTeam==='red'?stats.blue:stats.red;
   const notice=cq('#tugPlayerFeedback');if(notice)notice.textContent=`${tugMode(room)==='classic'?'Classic Tug':tugMode(room)==='accuracy'?'Accuracy Tug':'Balanced Tug'} · ${tugErrors} mistakes · ${Math.round(currentTugAccuracy())}% accuracy${room.players?.[tugPlayerId]?.lateJoin?' · Practice only':''}`;
+  tugPowers.student(room,myStats);
   const lead=myStats.avg-other.avg;
   cq('#tugPlayerStatus').textContent=lead>.05?`${teamLabel(tugTeam)} is pulling ahead!`:lead<-.05?'The other team is pulling ahead — keep typing!':'The rope is nearly centered. Keep pulling!';
 }
@@ -965,6 +994,7 @@ function updateTugPlayerCard(card,player,total){
   const [points,speed]=card.querySelector('.tug-score-metrics').children;
   points.textContent=`${Number(player.score)||0} pulls`;
   speed.textContent=`${Number(player.wpm||0).toFixed(1)} WPM · ${tugDisplayedAccuracy(player)}`;
+  tugPowers.card(card,player);
   const avatar=card.querySelector('.tug-character');
   if(avatar){
     avatar.classList.toggle('state-hold',!!player.finished);
@@ -1007,6 +1037,7 @@ function renderTugScoreboard(players,total){
 }
 function renderTugTeacherArena(players){
   const stats=tugTeamStats(players),position=tugRopePosition(players),pulseMap=tugConsumeScoreBursts(players);
+  tugPowers.teacher(tugRoom,stats);
   tugAnimateScoreChange(cq('#tugTeacherArena'),tugRoom,players);
   cq('#tugTeacherRedScore').textContent=stats.red.avg.toFixed(1);cq('#tugTeacherBlueScore').textContent=stats.blue.avg.toFixed(1);cq('#tugTeacherRopeMarker').style.left=`${position}%`;
   updateTugAvatarList(cq('#tugTeacherRedAvatars'),stats.red.players,'red',{pulses:pulseMap});
@@ -1031,6 +1062,7 @@ function renderTugTeacherResults(room,players){
   cq('#tugTeacherSummary').textContent=`Team A: ${stats.red.avg.toFixed(1)} average pulls · Team B: ${stats.blue.avg.toFixed(1)} average pulls.`;
   const awards=cq('#tugAwards');awards.innerHTML='';
   const qualifying=players.filter(p=>!p.lateJoin&&(!room.scoredRoster||room.scoredRoster.includes(p.id)));
+  tugPowers.winners(room,qualifying);
   const topSpeed=bestPlayer(qualifying.filter(p=>Number(p.index)>0&&Number(p.attemptedChars)>0&&Number(p.wpm)>0),'wpm');
   const topAccuracy=tugAccuracyWinner(qualifying,room);
   const topPull=bestPlayer(qualifying.filter(p=>Number(p.index)>0&&Number(p.score)>0),'score','accuracy');
@@ -1047,6 +1079,7 @@ function renderTugPlayerFinished(room,players){
     cq('#customResultSummary').textContent+=` Team A ${series.red} – ${series.blue} Team B. `+
       (series.over?'Match complete!':'Stay in the room for the next round.');
   }
+  if(room.powers)cq('#customResultSummary').textContent+=tugPowers.summary(me?.combo);
   tugCelebratePlayerResult(customResults,room,winner,myTeam);
 }
 cq('#tugNewRoom').onclick=()=>{closeTugRoom();openCustomGame('tug')};
@@ -1058,6 +1091,7 @@ function tugCSVCell(v){const t=String(v??'');return '"'+(/^[=+@-]/.test(t)?"'":'
 cq('#tugExportResults').onclick=()=>{
   if(tugRole!=='host'||!tugRoom||tugRoom.status!=='finished')return;
   const rows=[['Name','Team','Pull points','Words completed','WPM','Accuracy %','Mistakes','Practice only'],...Object.values(tugRoom.players||{}).map(p=>[p.name,teamLabel(p.team),p.score,p.index,p.wpm,p.accuracy,p.errors,p.lateJoin?'Yes':'No'])];
+  if(tugRoom.powers)tugPowers.csv(rows,tugRoom);
   const blob=new Blob(['\uFEFF'+rows.map(row=>row.map(tugCSVCell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
   const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`tug-${tugCode}-round-${tugRoom.roundNumber||1}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 };

@@ -49,10 +49,10 @@ function tugPromptAtIndex(){
 }
 // Use a display copy, never write expanded totals into the bounded legacy fields.
 function tugDisplayRoom(room){
-  if(!tugIsTimed(room))return room;
+  if(!tugIsTimed(room)&&!room.powers)return room;
   const players={};
   for(const [id,p] of Object.entries(room.players||{})){
-    players[id]={...p,index:p.timedIndex??p.index,score:p.timedScore??p.score};
+    players[id]={...p,index:p.timedIndex??p.index,score:(room.powers&&p.combo?.score!=null)?p.combo.score:(p.timedScore??p.score)};
   }
   return {...room,players};
 }
@@ -92,6 +92,7 @@ function tugPaintClock(room){
 function tugTick(){
   if(!['playing','paused'].includes(tugRoom?.status))return;
   tugPaintClock(tugRoom);
+  if(tugRole==='player')tugPowers.tick();
   tugUpdateOverlay();
   if(tugRole==='host'){tugDashboardUI.tick();tugCheckEnd()}
 }
@@ -109,7 +110,7 @@ function tugResetPlayers(room,start){
   for(const p of Object.values(room.players||{})){
     Object.assign(p,{score:0,index:0,correctChars:0,attemptedChars:0,errors:0,wpm:0,accuracy:0,
       finished:false,finishedAt:0,lateJoin:false,roundStartedAt:start});
-    delete p.timedScore;delete p.timedIndex;delete p.lastInputMs;
+    delete p.combo;delete p.timedScore;delete p.timedIndex;delete p.lastInputMs;
   }
 }
 function tugStartRound(room,now,next){
