@@ -122,7 +122,7 @@ const tugPowers=(()=>{
     if(room.powers.team){
       for(const [team,name] of [[stats.red,'A'],[stats.blue,'B']]){
         const count=team.players.filter(p=>p.index>0).length;
-        lines.push(`🤝 Team ${name} `+(team.teamwork?'+1 avg':`${count}/${team.players.length}`));
+        lines.push(`🤝 ${teamLabel(name==='A'?'red':'blue',room)} `+(team.teamwork?'+1 avg':`${count}/${team.players.length}`));
       }
     }
     label('tpTeacher',lines.join('  ·  '));
@@ -141,7 +141,7 @@ const tugPowers=(()=>{
     return ` Best streak: ${c?.best||0}. Bonus pulls: ${c?.extra||0}.`+(c?.saved?` Shield saved ${c.saved}.`:'');
   }
   function csv(rows,room){
-    const players=Object.values(room.players||{}),stats=tugTeamStats(players,room);
+    const players=tugCup.members(room),stats=tugTeamStats(players,room);
     rows[0].push('Best streak','Bonus pulls (included)','Pulls saved by shield','Team average bonus (once per team)');
     players.forEach((p,i)=>{
       const c=p.combo||empty(),t=stats[p.team];

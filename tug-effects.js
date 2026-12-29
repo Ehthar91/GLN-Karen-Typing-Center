@@ -134,7 +134,7 @@ const tugEffects=(()=>{
     else if(elapsed<850){msg='GO!';tone='go'}
     else if(round.prev){
       const team=round.prev.side,lead=round.prev.gap;
-      const name=team==='red'?'Team A':'Team B';
+      const name=teamLabel(team,r);
       tone=team;
       if(elapsed<round.until&&round.call&&team===round.call)msg=name+' takes the lead!';
       else if(!team)msg='Even pull';
@@ -180,7 +180,7 @@ const tugEffects=(()=>{
       const avg=stats[team].avg;
       const el=host()?$(team==='red'?'tugTeacherRedScore':'tugTeacherBlueScore'):
         stage.querySelector('#tugWorld .tug-player-team.'+team+'>span');
-      if(!host())text(el,(team==='red'?'TEAM A':'TEAM B')+' · '+avg.toFixed(1)+' avg');
+      if(!host())text(el,teamLabel(team,r).toUpperCase()+' · '+avg.toFixed(1)+' avg');
       if(live&&prev&&avg>prev[team]&&!el.classList.contains('tf-hit'))flash(el,'tf-hit');
     }
     if(side&&live&&round.leader&&side!==round.leader&&elapsed-round.lastLead>1800){

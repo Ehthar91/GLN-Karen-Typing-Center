@@ -129,7 +129,7 @@ const tugDashboardUI=(()=>{
   function render(){
     const room=tugRoom;
     if(tugRole!=='host'||!room||room.status==='waiting')return;
-    const players=Object.values(room.players||{});
+    const players=tugCup.members(room);
     const teams=tugTeamStats(players,room);
     const final=room.status==='finished',timed=tugIsTimed(room);
     const elapsed=tugElapsed(room),started=elapsed>=0;

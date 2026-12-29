@@ -6,16 +6,18 @@ function tugRoundMode(room){
 function tugIsTimed(room){return tugRoundMode(room)==='timed'}
 function tugBestOf(room){return [3,5].includes(room?.bestOf)?room.bestOf:1}
 function tugReadFormat(){
-  return {bestOf:Number(cq('#tugBestOf').value),roundMode:cq('#tugRoundMode').value,
+  return {...tugCup.settings(),bestOf:Number(cq('#tugBestOf').value),roundMode:cq('#tugRoundMode').value,
     roundSeconds:Number(cq('#tugDuration').value)};
 }
 function tugFormatLabel(room,includeSeries=false){
   const mins=room.roundSeconds/60;
   const mode=tugIsTimed(room)?`Timed · ${mins} min`:tugRoundMode(room)==='endurance'?'Endurance':'Classic';
   const best=tugBestOf(room);
-  return includeSeries?(best===1?'Single round':`Best of ${best}`)+' · '+mode:mode;
+  const event=room.cup?room.cup.size+'-team tournament · ':'';
+  return includeSeries?event+(best===1?'Single round':`Best of ${best}`)+' · '+mode:mode;
 }
 function tugUpdateFormat(){
+  tugCup.setup();
   const format=tugReadFormat(),timed=tugIsTimed(format);
   cq('#tugDurationField').hidden=!timed;
   cq('#tugChallengeField').hidden=timed;
@@ -34,7 +36,7 @@ function tugSeries(room){
   const red=history.filter(r=>r.winner==='red').length;
   const blue=history.filter(r=>r.winner==='blue').length;
   const need=Math.ceil(tugBestOf(room)/2);
-  return {red,blue,need,history,over:need===1?room.status==='finished':Math.max(red,blue)>=need};
+  return {red,blue,need,history,over:need===1?room.status==='finished'&&(!room.cup||room.winner!=='tie'):Math.max(red,blue)>=need};
 }
 function tugDraw(pool,count){
   const deck=[];
@@ -71,8 +73,11 @@ function tugRenderBar(room){
   const get=key=>cq(prefix+key);
   const series=tugSeries(room),round=room.roundNumber||1;
   get('Bar').hidden=false;
+  get('Wins').firstElementChild.textContent=teamLabel('red');
+  get('Wins').lastElementChild.textContent=teamLabel('blue');
   get('Round').textContent=tugBestOf(room)>1?`Round ${round} · Best of ${room.bestOf}`:'Single round';
   get('Format').textContent=tugFormatLabel(room)+(series.need>1?` · First to ${series.need}`:'');
+  if(room.cup)get('Round').textContent=tugCup.stage(room)+' · R'+round;
   get('Wins').hidden=series.need===1;
   get('Score').textContent=`${series.red} – ${series.blue}`;
   tugPaintClock(room);
@@ -91,6 +96,7 @@ function tugPaintClock(room){
 }
 function tugTick(){
   if(!['playing','paused'].includes(tugRoom?.status))return;
+  if(tugCup.watching(tugRoom)){tugCup.clock(tugRoom);return}
   tugPaintClock(tugRoom);
   tugEffects.tick(tugRoom);
   if(tugRole==='player')tugPowers.tick();
@@ -117,10 +123,11 @@ function tugResetPlayers(room,start){
     delete p.awardStats;delete p.combo;delete p.timedScore;delete p.timedIndex;delete p.lastInputMs;
   }
 }
-function tugStartRound(room,now,next){
-  const roster=Object.values(room.players||{});
-  if(!['red','blue'].every(team=>roster.some(p=>p.team===team))||
-     roster.some(p=>!['red','blue'].includes(p.team)))return;
+function tugStartRound(room,now,next,advance=false){
+  const roster=room.cup?tugCup.prepare(room,advance):Object.values(room.players||{});
+  if(!roster)return;
+  if(!room.cup&&(!['red','blue'].every(team=>roster.some(p=>p.team===team))||
+     roster.some(p=>!['red','blue'].includes(p.team))))return;
   if(next){
     const pool=room.wordPool||room.items.map((text,i)=>({text,language:room.itemLanguages?.[i]||''}));
     const deck=tugDraw(pool,room.challengeCount||room.items.length);
@@ -131,7 +138,11 @@ function tugStartRound(room,now,next){
   }
   const start=Math.max(now,(room.startedAt||0)+1);
   tugResetPlayers(room,start);
-  return Object.assign(room,{status:'playing',winner:'',roundNumber:next?(room.roundNumber||1)+1:1,
+  if(room.cup){
+    tugCup.assignSides(room);
+    if(advance)delete room.roundHistory;
+  }
+  return Object.assign(room,{status:'playing',winner:'',roundNumber:next&&!advance?(room.roundNumber||1)+1:1,
     startedAt:start,startsAt:start+3500,pausedAt:0,pausedMs:0,finishedAt:0,scoredRoster:roster.map(p=>p.id)});
 }
 // Atomic compare-and-update keeps a retry, double click, or second host tab
@@ -143,8 +154,10 @@ function tugTransition(raw,action,expected,now){
   if(action==='start'&&room.status==='waiting')return tugStartRound(room,now,false);
   if(room.status==='finished'){
     if(action==='next'&&!tugSeries(room).over)return tugStartRound(room,now,true);
-    if(action!=='replay')return;
+    if(action==='advance'&&room.cup&&tugSeries(room).over&&!tugCup.champion(room))return tugStartRound(room,now,true,true);
+    if(action!=='replay'||(room.cup&&!tugCup.champion(room)))return;
     tugResetPlayers(room,0);
+    if(room.cup)tugCup.restart(room);
     delete room.roundHistory;delete room.scoredRoster;
     return Object.assign(room,{status:'waiting',winner:'',startedAt:0,startsAt:0,pausedAt:0,pausedMs:0,finishedAt:0,roundNumber:1});
   }
@@ -165,7 +178,9 @@ function tugTransition(raw,action,expected,now){
   history.push({winner,red:stats.red.avg,blue:stats.blue.avg});
   // Close in-flight player writes before publishing a final score.
   for(const p of Object.values(room.players))p.roundStartedAt=0;
-  return Object.assign(room,{status:'finished',winner,finishedAt:now,roundHistory:history});
+  Object.assign(room,{status:'finished',winner,finishedAt:now,roundHistory:history});
+  if(room.cup&&tugSeries(room).over)tugCup.record(room,stats);
+  return room;
 }
 async function tugHostAction(action){
   if(tugRole!=='host'||!tugRoom||tugActionPending)return;
@@ -175,7 +190,7 @@ async function tugHostAction(action){
   try{
     const result=await fb.runTransaction(tugRoomRef(code),raw=>tugTransition(raw,action,expected,tugNow()),{applyLocally:false});
     if(!result.committed&&code===tugCode&&action!=='finish')showToast('Room changed. Check the current round.');
-    if(result.committed&&['start','next','replay'].includes(action)&&code===tugCode){
+    if(result.committed&&['start','next','replay','advance'].includes(action)&&code===tugCode){
       customStage.scrollTop=0;
       if(!document.fullscreenElement)customStage.scrollIntoView({block:'start'});
     }
@@ -186,6 +201,7 @@ async function tugHostAction(action){
 }
 function tugResultTitle(room,winner){
   const series=tugSeries(room);
+  if(room.cup)return tugCup.title(room);
   if(winner==='tie')return series.over?'It’s a tie!':'Round tied · No win awarded';
   if(tugBestOf(room)===1)return teamLabel(winner)+' wins!';
   return series.over?`${teamLabel(winner)} wins the match ${Math.max(series.red,series.blue)}–${Math.min(series.red,series.blue)}!`:
@@ -199,12 +215,13 @@ function tugShowRoundResult(room){
   next.textContent=`Start round ${(room.roundNumber||1)+1} →`;
   cq('#tugPlayAgain').hidden=!series.over;
   cq('#tugPlayAgain').textContent=tugBestOf(room)>1?'New match · Same room':'↻ Play again';
+  if(room.cup)tugCup.hostResult(room);
   const list=cq('#tugRoundHistory');
   list.replaceChildren();
   if(series.need>1)series.history.forEach((result,i)=>{
     const chip=document.createElement('span');
     chip.className='tug-round-chip '+result.winner;
-    chip.textContent=`R${i+1} · ${result.winner==='tie'?'Tie':teamLabel(result.winner)} · ${result.red.toFixed(1)}–${result.blue.toFixed(1)}`;
+    chip.textContent=`R${i+1} · ${result.winner==='tie'?'Tie':teamLabel(result.winner,room)} · ${result.red.toFixed(1)}–${result.blue.toFixed(1)}`;
     list.appendChild(chip);
   });
 }

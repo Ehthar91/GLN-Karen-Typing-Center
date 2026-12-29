@@ -12,7 +12,7 @@ const tugBalance=(()=>{
     roomKey(room),room.status,room.startedAt||0,room.finishedAt||0,
     rows(room).map(p=>[p.id,p.joinedAt,p.name,p.team]).sort((a,b)=>a[0].localeCompare(b[0]))
   ]);
-  const eligible=room=>tugRole==='host'&&room?.hostUid===currentUser?.uid&&
+  const eligible=room=>!room?.cup&&tugRole==='host'&&room?.hostUid===currentUser?.uid&&
     (room.status==='waiting'||(room.status==='finished'&&tugSeries(room).over));
   const assignments=players=>new Map(players.map(p=>[p.id,p.team]));
   function remember(room){

@@ -38,13 +38,14 @@ const tugRecognition=(()=>{
   function carry(room){
     const previous=tugDisplayRoom(room);
     for(const [id,p] of Object.entries(room.players||{})){
+      if(room.cup&&!room.scoredRoster?.includes(id))continue;
       const sample=previous.players[id];
       if(accurate(previous,sample))p.priorAccuracy=accuracy(sample);
       else delete p.priorAccuracy;
     }
   }
   function calculate(room){
-    const records=Object.values(room.players||{}).map(p=>{
+    const records=tugCup.members(room).map(p=>{
       const active=scored(room,p),n=Number(p.index)||0;
       const clean=p.awardStats?.clean??(n===0?0:null);
       const best=p.awardStats?.best??p.combo?.best??(n===0?0:null);
@@ -74,9 +75,9 @@ const tugRecognition=(()=>{
       x=>x.qualified?accuracy(x.p):0,pct);
     award('pull','Most Team Pulls','Most individual pulls across both teams.',
       x=>Number(x.p.score)||0,n=>word(n,'pull'));
-    award('red','Team A MVP','Most pulls on Team A.',
+    award('red',teamLabel('red',room)+' MVP','Most pulls on '+teamLabel('red',room)+'.',
       x=>x.p.team==='red'?Number(x.p.score)||0:0,n=>word(n,'pull'));
-    award('blue','Team B MVP','Most pulls on Team B.',
+    award('blue',teamLabel('blue',room)+' MVP','Most pulls on '+teamLabel('blue',room)+'.',
       x=>x.p.team==='blue'?Number(x.p.score)||0:0,n=>word(n,'pull'));
     award('perfect','Perfect Accuracy','Every key correct and at least '+min+' completed.',
       x=>x.qualified&&x.p.errors===0&&x.p.correctChars===x.p.attemptedChars?100:0,pct);
@@ -123,7 +124,7 @@ const tugRecognition=(()=>{
     extra.append(el('summary'));
     card.winners.forEach(({p},i)=>{
       const item=el('span','ta-name ta-'+p.team,p.name);
-      item.append(el('small','',p.team==='red'?'A':'B'));
+      item.append(el('small','',tugRoom?.cup?teamLabel(p.team):p.team==='red'?'A':'B'));
       if(i<3||card.winners.length<=4)names.append(item);
       else extra.append(item);
     });
@@ -143,7 +144,7 @@ const tugRecognition=(()=>{
   $('taToggle').onclick=()=>toggle($('taReport').hidden);
   function teacher(room){
     // Ignore connection-only updates to preserve open lists and keyboard focus.
-    const key=JSON.stringify([tugCode,room.startedAt,room.finishedAt,room.roundNumber]);
+    const key=JSON.stringify([tugCode,room.cup?.current,room.startedAt,room.finishedAt,room.roundNumber]);
     if(key===shown)return;
     const {records,cards,rules}=calculate(room);
     shown=key;

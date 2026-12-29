@@ -1,0 +1,120 @@
+/* GLN Tug V3.6 · classroom brackets */
+#customGameStage :is(#tcLobby,#tcFinal,#tcLive,#tcWatch,#tcRecap,#tcHelp,#tcExport,#tcShuffle,#tcStandard,#tugLobbyTeams)[hidden]{display:none!important}
+#tcHelp{font-size:.84rem;font-weight:650;line-height:1.55;color:inherit;margin:10px 0 0}
+#customGameStage :is(#tcLobby,#tcFinal,#tcLive,#tcWatch,#tcRecap){
+ text-align:left;color:var(--td-ink);min-width:0;box-sizing:border-box;font-variant-numeric:tabular-nums;
+}
+#tcLobby,#tcLive{padding:16px clamp(10px,2vw,24px);background:var(--td-bg)}
+#tcLive{border-bottom:1px solid var(--td-line)}
+#tcLive summary{color:var(--td-blue);cursor:pointer;font-size:.88rem;font-weight:750}
+#tcWatch,#tcRecap,#tcFinal,#tcLiveBoard,#tcLobby>div:last-child{
+ container:tc-board / inline-size;width:100%;margin-inline:auto
+}
+#tcFinal,#tcRecap,#tcLiveBoard{margin-top:16px;max-width:1080px}
+#tcWatch{padding:clamp(10px,2vw,26px);background:var(--td-bg)}
+#tcWatchBoard{max-width:1080px;margin:18px auto 0}
+#tcRecap{max-width:880px}
+#customGameStage .tc-bar{
+ display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
+ padding:15px 19px;background:linear-gradient(112deg,#0d2542,#193f70);
+ color:white;border-radius:16px 16px 0 0
+}
+#customGameStage .tc-bar small,#tcWatchStage{
+ font-size:.66rem;font-weight:800;letter-spacing:.13em;color:#9be9dd;line-height:1.6;
+ text-transform:uppercase;display:block
+}
+#customGameStage .tc-bar h3{margin:2px 0 0;color:#fff;line-height:1.3;font-size:1.22rem}
+.tc-counter{font-size:.78rem;color:#deefff;border:1px solid #ffffff3d;border-radius:20px;padding:6px 12px}
+.tc-tree{
+ display:flex;gap:26px;padding:16px 18px 12px;background:var(--td-bg);
+ border-inline:1px solid var(--td-line)
+}
+.tc-col{display:flex;flex-direction:column;flex:1;min-width:0}
+#customGameStage .tc-col h4{margin:0 0 10px;font-size:.75rem;letter-spacing:.085em;text-transform:uppercase;color:var(--td-sub)}
+.tc-stack{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:12px}
+.tc-game{
+ position:relative;border:1px solid var(--td-line);border-radius:11px;background:var(--td-panel);
+ color:var(--td-ink);padding:9px 12px;box-shadow:0 2px 4px #172b4508;break-inside:avoid
+}
+.tc-game.tc-focus{border-color:var(--td-blue);box-shadow:0 0 0 2px #4e97f625}
+.tc-game .tc-top{display:flex;align-items:center;justify-content:space-between;color:var(--td-sub);font-size:.69rem;font-weight:700;margin-bottom:5px}
+.tc-game .tc-top b{color:var(--td-green)}
+.tc-game.tc-focus .tc-top b{color:var(--td-blue)}
+.tc-side{display:flex;align-items:center;gap:8px;font-size:.87rem;font-weight:650;padding:4px 0}
+.tc-side+.tc-side{border-top:1px solid var(--td-line)}
+.tc-side>span{min-width:0;overflow-wrap:anywhere}
+.tc-side>b{font-size:.82rem;margin-left:auto;white-space:nowrap}
+.tc-win{color:var(--td-green);font-weight:800}
+.tc-pending{color:var(--td-sub);font-weight:500}
+.tc-col:not(:last-child) .tc-game::after,.tc-col:not(:first-child) .tc-game::before{
+ content:"";position:absolute;width:13px;top:50%;border-top:2px solid #7d98b2;pointer-events:none
+}
+.tc-col:not(:last-child) .tc-game::after{left:100%}
+.tc-col:not(:first-child) .tc-game::before{right:100%}
+.tc-col:not(:last-child) .tc-game:nth-child(odd)::after{height:calc(50% + 8px);border-right:2px solid #7d98b2;border-radius:0 5px 0 0}
+.tc-col:not(:last-child) .tc-game:nth-child(even)::after{height:calc(50% + 8px);border:0;border-bottom:2px solid #7d98b2;border-right:2px solid #7d98b2;top:auto;bottom:calc(50% - 2px);border-radius:0 0 5px 0}
+.tc-col:first-child:nth-last-child(3)+.tc-col .tc-game::after{height:calc(100% + 14px)}
+.tc-mark{
+ display:inline-flex;align-items:center;justify-content:center;flex:0 0 22px;
+ height:22px;border-radius:7px;background:#627591;color:white;font:800 .73rem/1 system-ui
+}
+.tc-mark[data-seed="1"]{background:#b33148}
+.tc-mark[data-seed="2"]{background:#1665bb}
+.tc-mark[data-seed="3"]{background:#6441bb}
+.tc-mark[data-seed="4"]{background:#04786d}
+.tc-mark[data-seed="5"]{background:#8c4518}
+.tc-mark[data-seed="6"]{background:#975f00}
+.tc-mark[data-seed="7"]{background:#a12484}
+.tc-mark[data-seed="8"]{background:#245174}
+.tc-foot,.tc-legend{display:block;background:var(--td-panel);color:var(--td-sub);text-align:center;line-height:1.45;border:1px solid var(--td-line)}
+.tc-foot{color:var(--td-ink);font-weight:750;font-size:.92rem;padding:10px 10px 2px;border-bottom:0}
+.tc-legend{font-size:.77rem;border-radius:0 0 15px 15px;border-top:0;padding:2px 10px 10px}
+.tc-roster{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin-bottom:20px}
+.tc-squad{border-radius:13px;background:var(--td-panel);border:1px solid var(--td-line);padding:12px;min-width:0}
+#customGameStage .tc-squad h4{display:flex;gap:9px;align-items:center;margin:0 0 9px;color:var(--td-ink);font-size:1rem}
+.tc-squad h4 b{margin-left:auto;color:var(--td-sub);font-size:.82rem}
+.tc-person{display:flex;align-items:center;gap:6px;border-top:1px solid var(--td-line);padding:7px 0 4px;font-size:.82rem}
+.tc-person>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.tc-person b,.tc-person small{display:block;line-height:1.5}
+.tc-person.tc-me{color:var(--td-blue)}
+.tc-empty{color:var(--td-sub);font-size:.84rem}
+#tcLobby .tc-person :is(select,button){
+ line-height:1.3;font-family:inherit;font-size:.78rem;font-weight:650;
+ border-radius:7px;border:1px solid var(--td-line);color:var(--td-ink);background:var(--td-bg);
+ width:auto;max-width:100px;min-width:0;min-height:34px;padding:5px;cursor:pointer
+}
+#tcLobby .tc-person button{color:var(--td-red);font-size:1rem;width:30px}
+#tcWatch .tc-watch-head{
+ text-align:center;background:linear-gradient(110deg,#0d2441,#18457c);padding:20px 10px;
+ color:white;border-radius:16px;max-width:1080px;margin:auto
+}
+#tcWatch .tc-watch-head h2{color:#fff;font-size:clamp(1.25rem,3vw,2rem);line-height:1.2;margin:9px 0}
+#tcWatchNote{color:#d8eaff;line-height:1.4;margin:0 0 14px;font-size:.93rem}
+.tc-live{display:flex;justify-content:center;align-items:center;gap:clamp(5px,1.8vw,22px);font-size:clamp(.8rem,2.1vw,1.3rem);margin-bottom:12px}
+.tc-live b{display:block;padding:9px 14px;color:#ffe4e7;background:#8e203d;border-radius:10px}
+#tcWatchBlue{color:white;background:#1761af}
+#tcWatchClock{color:#92f4d1;font-weight:800}
+#tcWatchInfo{color:#d4e5f8;font-size:.83rem}
+@container tc-board (max-width:630px){
+ .tc-tree{flex-direction:column;gap:16px;padding:12px}
+ .tc-stack{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:8px}
+ .tc-game::after,.tc-game::before{display:none}
+ .tc-live b{padding:8px}
+}
+@media(max-width:480px){
+ #customGameStage:has(#tcStandard[hidden]) #customLives{font-size:1rem}
+ #customGameStage .tug-match-wins b{font-size:.81rem}
+ .tc-squad{padding:9px}
+}
+@media print{
+ #tcFinal .tc-tree{flex-direction:row;gap:8px}
+ #tcFinal .tc-stack{display:flex}
+ #tcFinal .tc-game::after,#tcFinal .tc-game::before{display:none}
+ #tcFinal .tc-game{padding:3px 6px}
+ #tcFinal .tc-bar{background:#fff;padding:6px}
+ #tcFinal .tc-side{font-size:9pt}
+}
+
+body:has(#gamesView:not([hidden]) #customGameStage:not([hidden]) :is(#tcWatch:not([hidden]),#tugLobby:not([hidden]) #tcLobby:not([hidden]))) #creatorCredit{display:none!important}
+#customGameStage .tc-person .td-state{font-size:.72rem}
+#customGameStage #tugTeacherResults #tcFinal .tc-legend{font-size:.78rem}
