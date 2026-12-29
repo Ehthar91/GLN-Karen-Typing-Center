@@ -1,0 +1,50 @@
+/* GLN Tug V3 */
+#tugCreateForm .tug-format {
+  min-width:0; margin:0; padding:12px 14px; border:1px solid #c8dcf4;
+  border-radius:14px; background:#f3f8ff; color:#274a73;
+}
+.tug-format legend {padding:0 6px; font-size:.86rem; font-weight:800}
+#tugFormatHelp, .tug-format-note {font-size:.85rem;line-height:1.55;font-weight:600}
+#tugFormatHelp {margin:9px 0 0;color:inherit}
+.tug-format-note {margin:4px auto 10px;color:#24578d}
+#tugCreateForm .tug-host-settings {grid-template-columns:repeat(2,minmax(0,1fr))}
+#tugCreateForm .tug-host-settings label, #tugCreateForm select {min-width:0}
+#tugCreateForm #tugDurationField {grid-column:1/-1}
+body.theme-rgb #tugCreateForm .tug-format {background:#0e223c;border-color:#305278;color:#d4e9ff}
+body.theme-rgb .tug-format-note {color:#b3dcff}
+.tug-match-bar {
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px clamp(12px,2.4vw,32px);background:#102944;color:white;
+  font-variant-numeric:tabular-nums;line-height:1.2;
+}
+#tugTeacherLive .tug-teacher-head {margin-bottom:0}
+#tugTeacherLive .tug-match-bar {border-top:1px solid #335579}
+#tugStudentBar {border-radius:12px;margin:6px 0}
+.tug-match-label {display:grid;gap:3px}
+.tug-match-label b {font-weight:800;font-size:1.04rem}
+.tug-match-label small {color:#c3dbf3;font-weight:600;font-size:.81rem}
+.tug-match-wins {display:flex;align-items:center;justify-content:center;gap:14px}
+.tug-match-wins b {font-size:.96rem}
+.tug-match-wins b:first-child {color:#ffb4b1}
+.tug-match-wins b:last-child {color:#9edbff}
+.tug-match-wins strong {font-weight:850;font-size:1.6rem;white-space:nowrap}
+.tug-match-clock {color:#92f4d1;font-size:1.38rem;font-weight:850;white-space:nowrap}
+.tug-match-clock.urgent {color:#ffbe80}
+#tugRoundHistory {display:flex;justify-content:center;gap:7px;flex-wrap:wrap}
+.tug-round-chip {padding:6px 11px;border-radius:20px;background:#e2e8f0;color:#253853;font-size:.8rem;font-weight:750}
+.tug-round-chip.red {background:#ffe5e5;color:#922328}
+.tug-round-chip.blue {background:#dbeeff;color:#154e8e}
+#customGameStage .tug-match-bar[hidden],#customGameStage .tug-match-wins[hidden],
+#tugNextRound[hidden],#tugPlayAgain[hidden]{display:none!important}
+#tugTeacherResults {box-sizing:border-box;width:100%;margin:12px auto;padding:16px}
+#tugTeacherResults > span {font-size:2rem}
+#tugTeacherResults .tug-result-actions {gap:8px}
+@media(max-width:620px){
+  #tugCreateForm .tug-host-settings {grid-template-columns:minmax(0,1fr)}
+  .tug-match-bar {flex-wrap:wrap;gap:9px}
+  .tug-match-wins {order:3;flex:0 0 100%;gap:10px}
+  .tug-match-wins strong,.tug-match-clock {font-size:1.17rem}
+  .tug-match-label b {font-size:.9rem}
+  .tug-match-label small {font-size:.75rem}
+}
+@media print{.tug-match-bar {color:#132540;background:white}.tug-match-bar *{color:inherit!important}}
