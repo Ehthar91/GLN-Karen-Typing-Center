@@ -1,0 +1,57 @@
+.tug-team-actions,.tb-buttons{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:9px}
+.tug-team-actions{margin-top:16px}
+#customGameStage .tug-team-actions button[hidden],#tugSmartRematch[hidden],#tugTeamPreview:not([open]){display:none!important}
+#tugSmartTeams,#tugSmartRematch{background:#e2f5ef;color:#075b48;border:1px solid #97d8c6}
+#tugSmartTeams:hover,#tugSmartRematch:hover{background:#c9efe2}
+#tugTeamPreview{
+  --tb-ink:#142e51;--tb-text:#465d78;--tb-bg:#fff;--tb-line:#d8e4f0;--tb-strip:#f1f6fc;
+  --tb-red:#a03638;--tb-red-bg:#ffeded;--tb-blue:#1857aa;--tb-blue-bg:#e7f2ff;
+  color:var(--tb-ink);background:var(--tb-bg);box-sizing:border-box;width:min(680px,95vw);
+  max-width:95vw;max-height:90vh;max-height:90dvh;padding:0;border:1px solid var(--tb-line);
+  border-radius:20px;margin:auto;text-align:left;box-shadow:0 24px 80px #06183252;
+}
+#tugTeamPreview[open]{display:flex;flex-direction:column;overflow:hidden}
+#tugTeamPreview::backdrop{background:#081b35a8}
+#tugTeamPreview .tb-heading{padding:21px 24px 0}
+#tugTeamPreview .tb-kicker{font-size:.68rem;letter-spacing:.11em;font-weight:850;color:var(--tb-blue)}
+#tugTeamPreview h2{color:inherit;font-size:1.55rem;letter-spacing:-.03em;margin:6px 0 0}
+#tugTeamPreview p{font-size:.88rem;color:var(--tb-text);line-height:1.5;margin:6px 0 0}
+#tugTeamPreview .tb-body{overflow-y:auto;overscroll-behavior:contain;min-height:0;padding:16px 24px}
+#tugTeamPreview .tb-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#tugTeamPreview section{background:var(--tb-bg);border-radius:13px;border:1px solid var(--tb-line);overflow:hidden}
+#tugTeamPreview h3{display:flex;align-items:center;justify-content:space-between;font-size:1rem;padding:10px 14px;margin:0}
+#tugTeamPreview h3 span{font-size:.86rem;font-weight:800;font-variant-numeric:tabular-nums}
+#tugTeamPreview .tb-red h3{color:var(--tb-red);background:var(--tb-red-bg)}
+#tugTeamPreview .tb-blue h3{color:var(--tb-blue);background:var(--tb-blue-bg)}
+#tugTeamPreview ul{list-style:none;padding:0 14px;margin:0}
+#tugTeamPreview li{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:3px;padding:8px 0;font-weight:650;font-size:.92rem;overflow-wrap:anywhere}
+#tugTeamPreview li+li{border-top:1px solid var(--tb-line)}
+#tugTeamPreview small{font-size:.7rem;font-weight:650;color:var(--tb-text)}
+#tugTeamPreview #tbNote{font-size:.8rem;margin-top:12px}
+#tugTeamPreview .tb-footer{padding:14px 24px;border-top:1px solid var(--tb-line);background:var(--tb-strip)}
+#tugTeamPreview #tbMessage:empty {display:none}
+#tugTeamPreview #tbMessage{margin:0 0 9px;font-weight:750}
+#tugTeamPreview .tb-buttons{justify-content:flex-end}
+#tugTeamPreview .tb-buttons .button:first-child{margin-right:auto}
+#tugTeamPreview button:focus-visible{outline:3px solid #4382ed;outline-offset:2px}
+#tugTeamPreview button:disabled,.tug-team-actions button:disabled{opacity:.55;cursor:not-allowed}
+body.theme-rgb #tugTeamPreview{
+  --tb-ink:#edf5ff;--tb-text:#bbcee6;--tb-bg:#0d2038;--tb-line:#334e6b;--tb-strip:#122944;
+  --tb-red:#ffbabf;--tb-red-bg:#43252f;--tb-blue:#a6d8ff;--tb-blue-bg:#143865
+}
+body.theme-rgb #tugSmartTeams,body.theme-rgb #tugSmartRematch{background:#123d3d;color:#9cf3dd;border-color:#318677}
+@media(max-width:540px),(max-height:510px){
+ #tugTeamPreview .tb-heading{padding:12px 13px 0}
+ #tugTeamPreview h2{font-size:1.2rem}
+ #tugTeamPreview p{font-size:.8rem}
+ #tugTeamPreview .tb-body,#tugTeamPreview .tb-footer{padding:10px 13px}
+ #tugTeamPreview .tb-columns{gap:7px}
+ #tugTeamPreview h3,#tugTeamPreview ul{padding-inline:9px}
+ #tugTeamPreview .tb-buttons{gap:6px}
+ #tugTeamPreview .tb-buttons .button{padding:8px 9px;font-size:.76rem;min-height:38px}
+}
+@media(max-height:460px){
+ #tugTeamPreview .tb-footer{padding-block:6px}
+ #tugTeamPreview .tb-body{padding-block:5px}
+ #tugTeamPreview #tbNote,#tugTeamPreview #tbMessage{font-size:.73rem;line-height:1.25}
+}

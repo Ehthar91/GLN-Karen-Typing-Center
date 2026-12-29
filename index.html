@@ -55,6 +55,7 @@
   <link rel="stylesheet" href="chrome-extension-promo.css?v=20261028-chrome-extension-1" />
   <link rel="stylesheet" href="classroom-join-count.css?v=20261229-1" />
   <link rel="stylesheet" href="tug-match.css?v=20261229-30">
+  <link rel="stylesheet" href="tug-balance.css?v=20261229-31">
 </head>
 <body>
   <main class="app-shell">
@@ -221,7 +222,12 @@
         </div>
         <div class="tug-lobby" id="tugLobby" hidden>
           <div class="tug-room-code"><span>ROOM CODE</span><strong id="tugRoomCode">—</strong><button class="button ghost" id="copyTugCode" type="button">Copy code</button><div class="room-joined" role="status" aria-atomic="true"><b id="tugPlayerCount">0 joined</b><small id="tugTeamCounts"></small></div></div>
-          <div class="tug-lobby-copy"><span class="tug-language-badge" id="tugLobbyLanguage">Keyboard: Sgaw Karen</span><h2 id="tugLobbyTitle">Waiting for players</h2><div id="tugLobbyFormat" class="tug-format-note"></div><p id="tugLobbyHint">Share the room code with your players.</p><button class="button ghost tug-host-only" id="tugBalanceTeams" type="button" hidden>Balance teams</button><button class="button primary" id="startTugRoom" type="button" hidden>Start Tug of War</button></div>
+          <div class="tug-lobby-copy"><span class="tug-language-badge" id="tugLobbyLanguage">Keyboard: Sgaw Karen</span><h2 id="tugLobbyTitle">Waiting for players</h2><div id="tugLobbyFormat" class="tug-format-note"></div><p id="tugLobbyHint">Share the room code with your players.</p><div class="tug-team-actions">
+              <button class="button ghost" id="tugBalanceTeams" type="button" hidden>Even team sizes</button>
+              <button class="button ghost" id="tugSmartTeams" type="button" hidden>Smart balance</button>
+              <button class="button ghost" id="tugUndoTeams" type="button" hidden>Undo balance</button>
+              <button class="button primary" id="startTugRoom" type="button" hidden>Start Tug of War</button>
+            </div></div>
           <div class="tug-lobby-teams" id="tugLobbyTeams"></div>
         </div>
         <div class="tug-teacher-live" id="tugTeacherLive" hidden>
@@ -237,7 +243,7 @@
             <div class="tug-arena-score blue"><span>TEAM B</span><strong id="tugTeacherBlueScore">0.0</strong><small>avg pulls</small></div>
           </div>
           <div class="tug-v2-status" id="tugTeacherStatus" role="status"></div>
-          <div class="tug-teacher-results" id="tugTeacherResults" hidden><span>🏆</span><h2 id="tugTeacherResultTitle">Tug of War complete!</h2><p id="tugTeacherSummary"></p><div id="tugRoundHistory"></div><div class="tug-awards" id="tugAwards"></div><div class="tug-result-actions"><button class="button ghost" id="tugExportResults" type="button">Download CSV</button><button class="button ghost" id="tugPrintResults" type="button">Print results</button><button class="button primary" id="tugNextRound" type="button" hidden>Start next round</button><button class="button primary" id="tugPlayAgain" type="button">↻ Play again</button><button class="button ghost" id="tugNewRoom" type="button">New word list</button></div></div>
+          <div class="tug-teacher-results" id="tugTeacherResults" hidden><span>🏆</span><h2 id="tugTeacherResultTitle">Tug of War complete!</h2><p id="tugTeacherSummary"></p><div id="tugRoundHistory"></div><div class="tug-awards" id="tugAwards"></div><div class="tug-result-actions"><button class="button ghost" id="tugExportResults" type="button">Download CSV</button><button class="button ghost" id="tugPrintResults" type="button">Print results</button><button class="button primary" id="tugNextRound" type="button" hidden>Start next round</button><button class="button primary" id="tugPlayAgain" type="button">↻ Play again</button><button class="button ghost" id="tugSmartRematch" type="button" hidden>Smart rematch</button><button class="button ghost" id="tugNewRoom" type="button">New word list</button></div></div>
           <div class="tug-scoreboard" id="tugScoreboard"></div>
         </div>
         <div class="custom-game-live" id="customGameLive" hidden>
@@ -260,6 +266,28 @@
             </div>
           </div><div class="game-keyboard keyboard" id="customGameKeyboard"></div>
         </div>
+        <dialog id="tugTeamPreview" aria-labelledby="tugPreviewTitle" aria-describedby="tugPreviewHelp">
+          <div class="tb-heading">
+            <div class="tb-kicker">TUG OF WAR · TEAM PREVIEW</div>
+            <h2 id="tugPreviewTitle">Smart balance</h2>
+            <p id="tugPreviewHelp"></p>
+          </div>
+          <div class="tb-body">
+            <div class="tb-columns">
+              <section class="tb-red"><h3>Team A <span id="tbCountA"></span></h3><ul id="tbNamesA"></ul></section>
+              <section class="tb-blue"><h3>Team B <span id="tbCountB"></span></h3><ul id="tbNamesB"></ul></section>
+            </div>
+          </div>
+          <div class="tb-footer">
+            <p id="tbNote"></p>
+            <p id="tbMessage" role="status"></p>
+            <div class="tb-buttons">
+              <button class="button ghost" id="tbCancel" type="button" autofocus>Cancel</button>
+              <button class="button ghost" id="tbRefresh" type="button">Reshuffle</button>
+              <button class="button primary" id="tbApply" type="button">Apply teams</button>
+            </div>
+          </div>
+        </dialog>
         <div class="custom-game-results" id="customGameResults" hidden><span id="customResultIcon">🏆</span><h2 id="customResultTitle">Adventure complete!</h2><p id="customResultSummary"></p><div id="customResultActions"><button class="button primary" id="customPlayAgain" type="button">Play again</button><button class="button ghost" id="customNewList" type="button">Change list</button></div></div>
       </section>
       <section class="race-stage" id="raceStage" hidden aria-live="polite">
@@ -1184,7 +1212,8 @@ Taylor</textarea><small>Enter one student per line.</small></label>
   <script src="games.js?v=20260915-unified-keyboard-1"></script>
   <script src="game-language-auto.js?v=20261025-race-empty-screen-fix-1"></script>
   <script src="tug-match.js?v=20261229-30"></script>
-  <script src="custom-games.js?v=20261229-30"></script>
+  <script src="tug-balance.js?v=20261229-31"></script>
+  <script src="custom-games.js?v=20261229-31"></script>
   <script src="race.js?v=20261027-v5-2-3-results"></script>
   <script src="bus-call.js?v=20260917-lineup-toggle-1"></script>
   <script src="race-features.js?v=20261027-v5-2-3-results"></script>

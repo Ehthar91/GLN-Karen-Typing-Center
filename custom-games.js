@@ -421,6 +421,7 @@ cq('#tugChooseRed').onclick=()=>{if(!cq('#tugChooseRed').disabled){tugSelectedTe
 cq('#tugChooseBlue').onclick=()=>{if(!cq('#tugChooseBlue').disabled){tugSelectedTeam='blue';renderTugTeamChoice()}};
 
 function closeTugRoom(forget=true){
+  tugBalance.close(forget);
   cq('#tugStudentBar').hidden=true;cq('#tugHostBar').hidden=true;
   if(tugUnsubscribe){tugUnsubscribe();tugUnsubscribe=null}
   tugClearVisualEffects(cq('#tugTeacherArena'));
@@ -766,6 +767,9 @@ function showTugLobby(data){
   tugUpdateRoomLanguage(tugRoom?.language||customLanguage);
   const host=tugRole==='host';
   cq('#startTugRoom').hidden=!host;cq('#tugBalanceTeams').hidden=!host;
+  cq('#tugSmartTeams').hidden=!host;
+  cq('#tugSmartTeams').disabled=(data.players||[]).length<2;
+  cq('#tugBalanceTeams').disabled=(data.players||[]).length<2;
   cq('#tugLobbyTitle').textContent=host?'Waiting for players':tugTeam==='unassigned'?'You joined! Waiting for a team':'You joined '+teamLabel(tugTeam)+'!';
   cq('#tugLobbyHint').textContent=host?'Share the room code. Start when both teams are ready.':tugTeam==='unassigned'?'Your avatar is ready. The host will place you on a team.':'Your avatar is ready. Wait for the host to start.';
   renderTugLobbyPlayers(data.players||[]);
@@ -832,6 +836,7 @@ function watchTugRoom(){
     if(!snap.exists()){tugError('This Tug of War room is no longer available.');return}
     const previous=tugRoom;
     tugRoom=tugDisplayRoom(snap.val());
+    tugBalance.observe(tugRoom);
     if(previous?.startedAt!==tugRoom.startedAt){
       tugClassStarted=false;tugLastScores={};
       if(tugRoom.status==='playing'&&tugRole==='host')customStage.scrollTop=0;
@@ -1028,12 +1033,9 @@ function renderTugPlayerFinished(room,players){
   tugCelebratePlayerResult(customResults,room,winner,myTeam);
 }
 cq('#tugNewRoom').onclick=()=>{closeTugRoom();openCustomGame('tug')};
-cq('#tugBalanceTeams').onclick=async()=>{
-  if(tugRole!=='host'||tugRoom?.status!=='waiting')return;
-  const list=Object.values(tugRoom.players||{}).sort((a,b)=>(a.joinedAt||0)-(b.joinedAt||0));
-  const updates={};list.forEach((p,i)=>{updates[`players/${p.id}/team`]=i%2?'blue':'red'});
-  await fb.update(tugRoomRef(tugCode),updates).catch(error=>tugError(error.message));
-};
+cq('#tugBalanceTeams').onclick=()=>tugBalance.even();
+cq('#tugSmartTeams').onclick=cq('#tugSmartRematch').onclick=()=>tugBalance.preview();
+cq('#tugUndoTeams').onclick=()=>tugBalance.undo();
 cq('#tugFullscreen').onclick=()=>{const stage=cq('#customGameStage');if(document.fullscreenElement===stage)document.exitFullscreen?.();else stage.requestFullscreen?.().catch(()=>{})};
 function tugCSVCell(v){const t=String(v??'');return '"'+(/^[=+@-]/.test(t)?"'":'')+t.replaceAll('"','""')+'"'}
 cq('#tugExportResults').onclick=()=>{
